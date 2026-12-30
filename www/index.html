@@ -12,6 +12,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vignette{position:fixed;inset:0;z-index:3;pointer-events:none;
  background:radial-gradient(ellipse at center,transparent 58%,rgba(20,40,18,.34) 100%)}
+body[data-era="3"] #sunwash{filter:hue-rotate(18deg)}body[data-era="4"] #sunwash{filter:hue-rotate(42deg)}
+body[data-era="5"] #sunwash{filter:hue-rotate(75deg)}body[data-era="6"] #sunwash{filter:hue-rotate(115deg) saturate(1.3)}
 #sunwash{position:fixed;inset:0;z-index:3;pointer-events:none;mix-blend-mode:soft-light;
  background:linear-gradient(180deg,rgba(255,214,140,.85),transparent 42%,rgba(30,90,40,.55) 100%)}
 #tiredfx{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;
@@ -47,6 +49,15 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #energyfill{background:linear-gradient(90deg,#fef08a,#facc15,#ca8a04);box-shadow:0 0 10px rgba(250,204,21,.8)}
 #cartfill{background:linear-gradient(90deg,#a5f3fc,#22d3ee,#0e7490)}
 #warehousefill{background:linear-gradient(90deg,#fcd34d,#f59e0b,#b45309)}
+#bagfill{background:linear-gradient(90deg,#bef264,#65a30d,#3f6212);box-shadow:0 0 10px rgba(132,204,22,.8)}
+#bagrow.full{border-color:rgba(253,224,71,.95);animation:bagpulse .7s ease-in-out infinite}
+@keyframes bagpulse{0%,100%{box-shadow:0 6px 20px rgba(10,40,16,.38)}50%{box-shadow:0 0 26px rgba(250,204,21,.95)}}
+#guide{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 198px);max-width:94vw;transform:translateX(-50%);display:none;
+ align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:900;color:#fef9c3;
+ border:1.5px solid rgba(253,224,71,.8);background:rgba(66,42,4,.78);box-shadow:0 10px 28px rgba(60,40,0,.5);white-space:nowrap}
+#guidearrow{display:inline-block;font-size:18px;color:#fde047;transition:transform .15s linear}
+.item.locked{opacity:.78;filter:saturate(.55)}
+.item.locked .icon{background:linear-gradient(150deg,#a8a29e,#57534e)!important}
 #fatiguefill{background:linear-gradient(90deg,#fda4af,#f43f5e,#be123c);box-shadow:0 0 10px rgba(244,63,94,.8)}
 #cross{left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);opacity:.95;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 #cross:before,#cross:after{content:"";position:absolute;background:rgba(255,255,255,.95);border-radius:2px}
@@ -79,6 +90,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #travelbtn{right:10px;top:calc(env(safe-area-inset-top,0px) + 97px);padding:7px 12px;font-size:12px;border-radius:12px;
  background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:rgba(186,230,253,.65)}
 #plotbtn{right:10px;top:calc(env(safe-area-inset-top,0px) + 134px);padding:6px 12px;font-size:11.5px;border-radius:12px}
+#minimap{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 172px);width:118px;height:118px;
+  border-radius:50%;border:2.5px solid rgba(236,252,203,.85);box-shadow:0 6px 20px rgba(20,50,10,.35);
+  background:rgba(30,70,40,.55);z-index:6;pointer-events:none}
+body.titlemode #minimap{display:none}
 #joy{left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
  width:106px;height:106px;border-radius:50%;position:fixed;z-index:6;pointer-events:auto;touch-action:none;
  background:radial-gradient(circle at 50% 42%,rgba(190,242,100,.2),rgba(14,44,22,.52) 72%);
@@ -285,6 +300,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </div>
 
 <div class="hud" id="bars">
+  <div class="bar-row glass" id="bagrow"><span class="lab">🎒 背包 <span id="bagtext"></span></span><div class="bar-bg"><div class="bar-fill" id="bagfill"></div></div></div>
   <div class="bar-row glass"><span class="lab"><svg viewBox="0 0 24 24" fill="#facc15"><path d="M13 2.5L5 13.5h5L9.5 21.5 18 10h-5.2z"/></svg>工具能量 <span id="energytext"></span></span><div class="bar-bg"><div class="bar-fill" id="energyfill"></div></div></div>
   <div class="bar-row glass" id="cartrow"><span class="lab"><svg viewBox="0 0 24 24" fill="#22d3ee"><path d="M3 5h3l2.4 11h9.8L20 9H7"/><circle cx="9" cy="20" r="1.8"/><circle cx="17" cy="20" r="1.8"/></svg>补给车 <span id="carttext"></span></span><div class="bar-bg"><div class="bar-fill" id="cartfill"></div></div></div>
   <div class="bar-row glass" id="warehouserow" style="display:none"><span class="lab"><svg viewBox="0 0 24 24" fill="#fbbf24"><path d="M4 21V9l8-6 8 6v12h-5v-7H9v7H4z"/></svg>农场仓库 <span id="warehousetext"></span></span><div class="bar-bg"><div class="bar-fill" id="warehousefill"></div></div></div>
@@ -295,10 +311,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div class="hud" id="combo"><div class="n">0</div><div class="w">连击</div></div>
 <div class="hud glass" id="toast"></div>
 <div class="hud glass" id="objective"></div>
+<div class="hud" id="guide"><span id="guidearrow">➤</span><span id="guidetext"></span></div>
 
 <button class="btn" id="shopbtn">工具商店</button>
 <button class="btn" id="travelbtn">回农场</button>
-<button class="btn" id="plotbtn">地块图</button>
+<button class="btn" id="plotbtn">🌍 地球地图</button>
+<canvas id="minimap" width="118" height="118"></canvas>
 <div id="joy"><div id="joyknob"></div></div>
 <button class="btn" id="ctxbtn">互动</button>
 <button class="btn" id="mowbtn">割草</button>
@@ -310,7 +328,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   <div class="logo">
     <div class="kicker">草原清理大行动</div>
     <h1>草原清道夫</h1>
-    <div class="tag">从徒手拔草，到纳米蜂群修剪整片大陆</div>
+    <div class="tag">从徒手拔草，到纳米蜂群修剪整颗星球</div>
   </div>
   <div id="titleprog">草原已清理 0%</div>
   <button id="startbtn">开始割草</button>
@@ -319,7 +337,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
     <button id="titlequality">画质：中</button>
     <button id="titlehelp">玩法说明</button>
   </div>
-  <div class="hint">左摇杆走路 · 拖动屏幕转头 · 连点屏幕或右下角按钮割草<br>回补给车充能休息 · 回农场打包干草升级 · 60 个地块割完就是草原之王</div>
+  <div class="hint">左摇杆走路 · 拖动屏幕转头 · 连点割草装满背包<br>满包回收购站卖草买升级 · 一颗草原地球等你割秃</div>
 </div>
 
 <div class="modal" id="shopmodal">
@@ -354,71 +372,126 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 "use strict";
 /* ================= 《草原清道夫》数据 ================= */
 const TOOLS=[
- {name:"徒手拔草",dps:9,radius:3.2,flow:0.55,cost:0,desc:"没办法，老板说先从徒手开始。拔一棵是一棵。"},
- {name:"园艺剪刀",dps:20,radius:3.8,flow:0.8,cost:60,desc:"咔嚓咔嚓，比徒手快一倍多，手也不疼了。"},
- {name:"月牙镰刀",dps:45,radius:4.6,flow:1.15,cost:2520,desc:"挥起来虎虎生风，草原上的老把式。"},
- {name:"电动打草机",dps:105,radius:5.4,flow:1.6,cost:10200,desc:"尼龙线盘转起来，草屑满天飞。"},
- {name:"推式割草机",dps:245,radius:6.4,flow:2.2,cost:39000,desc:"推着走，留下一条整齐的草坪条纹。"},
- {name:"骑乘割草车",dps:570,radius:7.6,flow:3.0,cost:144000,desc:"坐着割草，顺便兜风，效率翻倍。"},
- {name:"机器人小队",dps:1350,radius:9.0,flow:4.1,cost:528000,desc:"一群小圆机器人跟在你身边一起啃草。"},
- {name:"无人机编队",dps:3200,radius:10.6,flow:5.6,cost:1920000,desc:"空中修剪队，螺旋桨就是刀片。"},
- {name:"激光修剪阵列",dps:7800,radius:12.6,flow:7.6,cost:6900000,desc:"光束扫过，草尖齐刷刷矮一截。科学家也解释不清。"},
- {name:"龙卷风收集器",dps:19000,radius:14.8,flow:10.4,cost:25200000,desc:"制造小型龙卷风，把草连根卷走打包。"},
- {name:"轨道修剪站",dps:47000,radius:17.4,flow:14.2,cost:93000000,desc:"从轨道上往下修剪，整片草原都在射程内。"},
- {name:"纳米蜂群",dps:118000,radius:20.6,flow:19.5,cost:348000000,desc:"亿万纳米蜜蜂出动，草原以肉眼可见的速度变秃。"}
+ {name:"徒手拔草",dps:14,radius:0.8,flow:0.35,cost:0,yield:1,unlock:0,desc:"没办法，老板说先从徒手开始。一小撮一小撮拔。"},
+ {name:"园艺剪刀",dps:24,radius:1.2,flow:0.5,cost:40,yield:1.2,unlock:0,desc:"咔嚓咔嚓，范围大了一圈，手也不疼了。"},
+ {name:"月牙镰刀",dps:42,radius:1.8,flow:0.75,cost:900,yield:1.5,unlock:60,desc:"挥起来虎虎生风，一扫一大片。"},
+ {name:"电动打草机",dps:72,radius:2.8,flow:1.1,cost:20000,yield:2,unlock:650,desc:"尼龙线盘转起来，草屑满天飞。第一个大目标！"},
+ {name:"推式割草机",dps:125,radius:4.2,flow:1.6,cost:150000,yield:2.7,unlock:2600,desc:"推着走，留下一条整齐的草坪条纹。"},
+ {name:"骑乘割草车",dps:215,radius:6.5,flow:2.3,cost:750000,yield:3.6,unlock:10000,desc:"坐着割草，顺便兜风，一圈顶徒手几十圈。"},
+ {name:"机器人小队",dps:370,radius:9,flow:3.2,cost:3300000,yield:4.8,unlock:24000,desc:"一群小圆机器人跟在你身边一起啃草。"},
+ {name:"无人机编队",dps:640,radius:13,flow:4.4,cost:14000000,yield:6.4,unlock:58000,desc:"空中修剪队，螺旋桨就是刀片。"},
+ {name:"激光修剪阵列",dps:1100,radius:18,flow:6,cost:62000000,yield:8.5,unlock:120000,desc:"光束扫过，草尖齐刷刷矮一截。科学家也解释不清。"},
+ {name:"龙卷风收集器",dps:1900,radius:25,flow:8.2,cost:245000000,yield:11.5,unlock:240000,desc:"制造小型龙卷风，把草连根卷走打包。"},
+ {name:"轨道修剪站",dps:3300,radius:35,flow:11,cost:980000000,yield:15.5,unlock:480000,desc:"从轨道上往下修剪，半块地都在射程内。"},
+ {name:"纳米蜂群",dps:5700,radius:50,flow:15,cost:4100000000,yield:21,unlock:820000,desc:"亿万纳米蜜蜂出动，一下扫平大半块草原。"}
 ];
+const TECH_ERAS=["手工时代","手工时代","手工时代","电动时代","电动时代","机械时代","机器人时代","机器人时代","激光时代","激光时代","轨道时代","纳米时代"];
 const SUIT=[
- {id:"pressure",name:"锋利刀片",base:1500,growth:2.05,max:60,desc:l=>"清理效率 +18%/级（当前 x"+Math.pow(1.18,l).toFixed(2)+"）"},
- {id:"tank",name:"大号电池",base:600,growth:1.85,max:60,desc:l=>"工具能量容量 +25%/级（当前 "+Math.round(tankCapFor(l))+"）"},
- {id:"refill",name:"快速充电桩",base:800,growth:1.95,max:40,desc:l=>"在补给车边充能速度 +30%/级"},
- {id:"boots",name:"钉鞋草鞋",base:3600,growth:2.2,max:30,desc:l=>"走过的地方自动压平清理，等级越高脚印越干净"},
- {id:"jets",name:"弹跳鞋",base:6000,growth:2.35,max:20,desc:l=>"移动速度 +6%/级，蹦蹦跳跳割草"},
- {id:"jetpack",name:"滑翔翼背包",base:48000,growth:2.55,max:20,desc:l=>"移动速度 +9%/级，清理范围 +4%/级"},
- {id:"shield",name:"防晒草帽",base:1000,growth:1.95,max:60,desc:l=>"在草原上能干活的时间 +22%/级"},
- {id:"speed",name:"疾风轮滑",base:900,growth:1.9,max:40,desc:l=>"移动速度 +7%/级"}
+ {id:"pressure",name:"锋利刀片",base:4000,growth:2.15,max:25,desc:l=>"清理效率 +6%/级（当前 x"+Math.pow(1.06,l).toFixed(2)+"）"},
+ {id:"tank",name:"大号电池",base:900,growth:1.95,max:40,desc:l=>"工具能量容量 +25%/级（当前 "+Math.round(tankCapFor(l))+"）"},
+ {id:"refill",name:"快速充电桩",base:1200,growth:2.0,max:30,desc:l=>"在补给车边充能速度 +30%/级"},
+ {id:"boots",name:"钉鞋草鞋",base:8000,growth:2.2,max:25,desc:l=>"走过的地方自动压平清理，等级越高脚印越干净"},
+ {id:"jets",name:"弹跳鞋",base:15000,growth:2.3,max:20,desc:l=>"移动速度 +6%/级，蹦蹦跳跳割草"},
+ {id:"jetpack",name:"滑翔翼背包",base:250000,growth:2.45,max:20,desc:l=>"移动速度 +9%/级，清理范围 +1.5%/级"},
+ {id:"shield",name:"防晒草帽",base:1500,growth:2.0,max:40,desc:l=>"在草原上能干活的时间 +22%/级"},
+ {id:"speed",name:"疾风轮滑",base:2000,growth:2.0,max:25,desc:l=>"移动速度 +7%/级"}
 ];
 const VEHICLES=[
  {name:"徒步",cost:0,speed:1,spray:1,radius:1,desc:"两条腿走天下。"},
- {name:"电动平衡车",cost:22000,speed:1.55,spray:1.25,radius:1.15,desc:"在草原上滑行，顺便割草。"},
- {name:"农用三轮车",cost:160000,speed:1.8,spray:1.6,radius:1.35,desc:"车斗装满草捆，边开边割。"},
- {name:"草原拖拉机",cost:1200000,speed:2.0,spray:2.2,radius:1.6,desc:"突突突，整片草原都听得见。"},
- {name:"联合收割机",cost:9000000,speed:2.2,spray:3.2,radius:2.0,desc:"一排刀片碾过去，草捆自动打包。"},
- {name:"修剪飞艇",cost:65000000,speed:2.6,spray:4.8,radius:2.5,desc:"开着飞艇割草，这班上得值了。"}
+ {name:"电动平衡车",cost:90000,speed:1.55,spray:1.12,radius:1.08,desc:"在草原上滑行，顺便割草。回收购站快多了。"},
+ {name:"农用三轮车",cost:650000,speed:1.8,spray:1.25,radius:1.15,desc:"车斗装满草捆，边开边割。"},
+ {name:"草原拖拉机",cost:4200000,speed:2.0,spray:1.4,radius:1.25,desc:"突突突，整片草原都听得见。"},
+ {name:"联合收割机",cost:110000000,speed:2.2,spray:1.6,radius:1.4,desc:"一排刀片碾过去，草捆自动打包。"},
+ {name:"修剪飞艇",cost:1600000000,speed:2.6,spray:1.85,radius:1.6,desc:"开着飞艇割草，这班上得值了。"}
 ];
 const AUTO=[
- {id:"breaker",name:"自动打包机",base:2800,growth:1.85,max:40,desc:l=>"自动打包干草送进仓库，补给 +"+(l*0.35).toFixed(2)+"/秒"},
- {id:"conveyor",name:"干草传送带",base:10400,growth:1.95,max:40,desc:l=>"流水线送草捆，补给 +"+(l*0.9).toFixed(2)+"/秒"},
- {id:"catapult",name:"风力吹草机",base:42000,growth:2.05,max:40,desc:l=>"大风扇把草吹倒收集，自动清理 +"+fmt(autoDpsOf("catapult",l))+"/秒"},
- {id:"turret",name:"割草机器人",base:156000,growth:2.1,max:40,desc:l=>"架在地块边上自己割，自动清理 +"+fmt(autoDpsOf("turret",l))+"/秒"},
- {id:"drone",name:"修剪无人机",base:630000,growth:2.15,max:40,desc:l=>"无人机巡逻修剪，自动清理 +"+fmt(autoDpsOf("drone",l))+"/秒"},
- {id:"tanker",name:"飞艇修剪站",base:2850000,growth:2.2,max:40,desc:l=>"飞艇从空中往下修剪，自动清理 +"+fmt(autoDpsOf("tanker",l))+"/秒"},
- {id:"comet",name:"蜂群管家",base:15600000,growth:2.3,max:40,desc:l=>"纳米蜂群全天候巡逻，自动清理 +"+fmt(autoDpsOf("comet",l))+"/秒"}
+ {id:"breaker",name:"自动打包机",base:6000,growth:1.95,max:40,desc:l=>"自动打包干草送进仓库，补给 +"+(l*0.35).toFixed(2)+"/秒"},
+ {id:"conveyor",name:"干草传送带",base:22000,growth:2.0,max:40,desc:l=>"流水线送草捆，补给 +"+(l*0.9).toFixed(2)+"/秒"},
+ {id:"catapult",name:"风力吹草机",base:90000,growth:2.1,max:40,desc:l=>"大风扇把草吹倒收集，自动清理 +"+fmt(autoDpsOf("catapult",l))+"/秒，草进背包"},
+ {id:"turret",name:"割草机器人",base:340000,growth:2.15,max:40,desc:l=>"在你周围自己割，自动清理 +"+fmt(autoDpsOf("turret",l))+"/秒，草进背包"},
+ {id:"drone",name:"修剪无人机",base:1400000,growth:2.2,max:40,desc:l=>"无人机巡逻修剪，自动清理 +"+fmt(autoDpsOf("drone",l))+"/秒，草进背包"},
+ {id:"tanker",name:"飞艇修剪站",base:6400000,growth:2.25,max:40,desc:l=>"飞艇从空中往下修剪，自动清理 +"+fmt(autoDpsOf("tanker",l))+"/秒，草进背包"},
+ {id:"comet",name:"蜂群管家",base:35000000,growth:2.35,max:40,desc:l=>"纳米蜂群全天候巡逻，自动清理 +"+fmt(autoDpsOf("comet",l))+"/秒，草进背包"}
 ];
+/* 背包：割下的草先装包，满了回大本营收购站卖钱 */
+const BAGCAP=[6,10,16,25,40,65,100,160,250,400,650,1000,1600,2500,4000,6500,10000,16000,25000,40000,65000,100000,160000];
+const BAGCOST=[25,60,140,320,750,1700,4000,9500,22000,52000,125000,300000,720000,1700000,4100000,9800000,23500000,56000000,135000000,320000000,770000000,1800000000];
+/* 属性三线：半径 / 强度（切割时间）/ 冷却（耗能与连击） */
+const ATTRS=[
+ {id:"radius",name:"切割半径",base:9,growth:1.85,max:30,desc:l=>"半径 "+mowRadius().toFixed(2)+" 米 → "+(mowRadius()*1.025).toFixed(2)+" 米（+2.5%/级）"},
+ {id:"power",name:"切割强度",base:11,growth:1.88,max:30,desc:l=>"每点清理 "+(mowDps()*0.34).toFixed(1)+" → "+(mowDps()*0.34*1.04).toFixed(1)+"（+4%/级，割得更快）"},
+ {id:"cool",name:"冷却散热",base:8,growth:1.82,max:30,desc:l=>"每点耗能 -5%/级，连击保持更久（当前耗能 x"+Math.pow(0.95,l).toFixed(2)+"）"}
+];
+/* 物流科技：后期减少跑腿 */
+const LOGISTICS=[
+ {id:"drone",name:"收购无人机",base:250000,growth:2.35,max:12,unlock:120000,desc:l=>"自动把背包里的草运回收购站卖掉：每秒卖出背包容量的 "+(l*0.7).toFixed(1)+"%（下一级 "+((l+1)*0.7).toFixed(1)+"%）"},
+ {id:"price",name:"草价谈判",base:180000,growth:2.3,max:15,unlock:120000,desc:l=>"跟收购站谈个好价钱：草价 +8%/级（当前 x"+Math.pow(1.08,l).toFixed(2)+"）"}
+];
+/* 完成度里程碑：给奖金 + 草价上涨 */
+const MILESTONES=[10,30,80,200,500,1200,3000,8000,20000,50000,120000,300000,650000,1100000,1600000];
+const SECTION_UNLOCK={suit:60,vehicles:6000,auto:30000,logistics:120000};
+/* 科技纪元：只推进、不重置。金币/背包/清理面积全部保留 */
+const ERAS=[
+ {name:"手工时代",area:0,desc:"徒手、剪刀、镰刀，小背包跑腿卖草",unlock:"基础工具 · 背包 · 属性三线"},
+ {name:"电动时代",area:650,desc:"电动工具上场，割草开始有机器声",unlock:"电动打草机 · 推式割草机 · 装备分区"},
+ {name:"机械时代",area:10000,desc:"坐上割草车，草原开始大片变色",unlock:"骑乘割草车 · 载具分区"},
+ {name:"机器人时代",area:24000,desc:"机器人和无人机替你干活，你负责指挥",unlock:"机器人小队 · 无人机编队 · 自动化分区"},
+ {name:"激光时代",area:120000,desc:"光束扫过之处，草尖齐刷刷矮一截",unlock:"激光修剪阵列 · 龙卷风收集器 · 物流科技（收购无人机）"},
+ {name:"轨道时代",area:480000,desc:"从轨道上修剪星球，地图大片留痕",unlock:"轨道修剪站"},
+ {name:"纳米时代",area:820000,desc:"亿万纳米蜜蜂出动，一望无际的草原等你扫平",unlock:"纳米蜂群 · 终极科技"}
+];
+function eraIndex(){let e=0;for(let i=0;i<ERAS.length;i++)if(clearedArea()>=ERAS[i].area)e=i;return e}
+function eraMul(){return 1+eraIndex()*0.08} /* 每进一个纪元，草价 +8% */
+const BIOME_PRICE=[1,1.6,1.4,2.0,2.4];
 const REGIONS=[
  {name:"青青草原",cost:0,desc:"出发点，阳光、微风和一望无际的绿。",
   grass:[0x2f8f22,0x55bd33,0xa9e86b],ground:0xe6f2d4,sky:[0x2f7fd0,0x7ec8f2,0xd8f3ff],
   fog:0xbfe3f5,sun:0xfff2d0,hemiSky:0xbfe3ff,hemiGround:0x4a7a34,tree:0x2f7a24,flower:[0xffffff,0xfde047,0xf9a8d4],particle:"petal"},
- {name:"缤纷花海",cost:6000,desc:"野花开满山坡，蝴蝶比草还多，报酬也最肥。",
+ {name:"缤纷花海",cost:0,desc:"世界东边的花海，走过去就到，报酬更肥。",
   grass:[0x37912e,0x5cbf46,0xc2ec96],ground:0xf2ffe8,sky:[0x3a86d8,0x93d4f5,0xffe9f2],
   fog:0xd8ecf7,sun:0xfff0dc,hemiSky:0xcfeaff,hemiGround:0x557a3a,tree:0xd96aa4,flower:[0xf472b6,0xfb923c,0xa78bfa,0xffffff,0xfde047],particle:"petal"},
- {name:"翠竹林",cost:70000,desc:"竹影婆娑，草藏在竹林间，清凉又治愈。",
+ {name:"翠竹林",cost:0,desc:"世界北边的竹林，竹影婆娑，清凉治愈。",
   grass:[0x27804a,0x43a862,0x9fe0a4],ground:0xe4f5e0,sky:[0x2b7a9e,0x7fc8bc,0xd9f5e3],
   fog:0xbfe6d8,sun:0xeaffea,hemiSky:0xbfe8d8,hemiGround:0x2e5c34,tree:0x2e8f5b,flower:[0xffffff,0xfde68a],particle:"leaf"},
- {name:"雪原草甸",cost:1200000,desc:"雪线之上的草甸，草尖挂着霜，空气清冽。",
+ {name:"雪原草甸",cost:1200000,desc:"世界西边的雪原草甸，草尖挂霜。",
   grass:[0x478a68,0x7cc294,0xe2f5e4],ground:0xeef6ff,sky:[0x4a90c8,0xa8d4f0,0xf2f9ff],
   fog:0xdceef8,sun:0xffffff,hemiSky:0xd8ecff,hemiGround:0x8aa8b8,tree:0x2c5c4a,flower:[0xffffff,0xbfdbfe],particle:"snow"},
- {name:"云端草原",cost:18000000,desc:"漂浮在云海之上的草原。割完这里，你就是草原之王。",
+ {name:"云端草原",cost:0,desc:"世界南边的高地草原，云海之上。",
   grass:[0x389e7e,0x6ad49a,0xccf5d2],ground:0xf0fff4,sky:[0x5a6fd6,0xa8b8f0,0xffe3ec],
   fog:0xd8dcf5,sun:0xffe8d0,hemiSky:0xd0dcff,hemiGround:0x4a7a5c,tree:0x4a9e7a,flower:[0xf9a8d4,0xffffff,0xfde68a,0xa5b4fc],particle:"cloud"}
 ];
-const PLOTS_PER_REGION=12, PLOT_COUNT=60, GRID=24, PLOT_SIZE=78;
-function plotHP(i){return 2200*Math.pow(1.36,i)*state.mul}
-function plotBonus(i){return Math.round(170*Math.pow(1.36,i)*state.mul)}
-function coinPerHP(i){return 0.13*Math.pow(1.03,i)}
+/* 一颗草原地球：半径 850 米的连续圆形世界，总面积约 227 万㎡，没有关卡 */
+const WORLD_R=850, WORLD_AREA=Math.PI*WORLD_R*WORLD_R, CELL=3;
+const GRID=192, PLOT_SIZE=GRID*CELL; /* GRID=本地清理纹理分辨率，覆盖 576 米窗口 */
+const PLOTS_PER_REGION=12, PLOT_COUNT=60; /* 仅旧存档迁移兼容 */
+function plotBonus(i){return 5000}
+function coinPerHP(){return 0.3}
+function biomeAt(x,z){
+  const r=Math.hypot(x,z);
+  if(r<210)return 0;
+  const a=Math.atan2(z,x); /* 东=花海 北=竹林 西=雪原 南=云端高地 */
+  if(a>-Math.PI/4&&a<=Math.PI/4)return 1;
+  if(a>Math.PI/4&&a<=Math.PI*3/4)return 4;
+  if(a>Math.PI*3/4||a<=-Math.PI*3/4)return 3;
+  return 2;
+}
+function cellKey(ix,iz){return ix+","+iz}
+function cellProg(ix,iz){return (state.world&&state.world.cells[cellKey(ix,iz)])||0}
+function cellHPAt(x,z){const d=Math.hypot(x,z);return 760*Math.pow(1+d/240,1.35)*state.mul}
+function priceGrowthMul(){let n=0;for(const m of MILESTONES)if(clearedArea()>=m)n++;return Math.pow(1.20,n)}
+function heartsMul(){return 1+(state.hearts||0)*0.06}
+function grassPricePerUnitAt(x,z){ /* 每捆价格：基础价 x 工具采集品质 x 里程碑涨价 x 草种 x 距离 x 谈判 x 草原之心 */
+  const d=Math.hypot(x,z);
+  return 7.5*TOOLS[state.tool].yield*priceGrowthMul()*BIOME_PRICE[biomeAt(x,z)]*(1+d/900)*
+    Math.pow(1.08,(state.logi&&state.logi.price)||0)*heartsMul()*eraMul();
+}
+function coinPerHPAt(x,z){return 0.04*grassPricePerUnitAt(x,z)}
+function clearedArea(){return state.world?state.world.credit+state.world.cleared:0}
+function globalFrac(){return Math.min(1,clearedArea()/WORLD_AREA)}
 function tankCapFor(l){return 60*Math.pow(1.25,l)}
 function autoDpsOf(id,l){
-  const base={catapult:60,turret:260,drone:1150,tanker:5200,comet:26000}[id]||0;
-  return base*l*Math.pow(1.22,Math.max(0,l-1));
+  const base={catapult:18,turret:45,drone:110,tanker:260,comet:620}[id]||0;
+  return base*l*Math.pow(1.18,Math.max(0,l-1));
 }
 function fmt(n){
   if(!isFinite(n))return"∞";
@@ -427,6 +500,7 @@ function fmt(n){
   let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}
   return n.toFixed(n>=100?0:n>=10?1:2)+u[i];
 }
+function fmtPrice(n){return n<20?n.toFixed(1):fmt(n)}
 function fmtTime(s){
   if(s<60)return Math.ceil(s)+"秒";
   if(s<3600)return Math.floor(s/60)+"分"+Math.floor(s%60)+"秒";
@@ -440,11 +514,13 @@ function freshState(){
     coins:0,totalCoins:0,tool:0,vehicle:0,ownedVehicles:[true,false,false,false,false,false],
     suit:{pressure:0,tank:0,refill:0,boots:0,jets:0,jetpack:0,shield:0,speed:0},
     auto:{breaker:0,conveyor:0,catapult:0,turret:0,drone:0,tanker:0,comet:0},
-    regions:[true,false,false,false,false],
-    plot:0,plotsDone:[],patches:{},
+    regions:[true,true,true,true,true],
+    plot:0,plotsDone:[],patches:{},world:{cells:{},cleared:0,credit:0},
     energy:tankCapFor(0),cart:260,warehouse:900,bales:0,
     loc:"field",mul:1,shift:1,giant:false,
-    stats:{mowTime:0,plots:0,bales:0,trips:0,faints:0,playTime:0},
+    bagUnits:0,bagValue:0,bagTier:0,attr:{radius:0,power:0,cool:0},logi:{drone:0,price:0},
+    hearts:0,rebirths:0,eraSeen:0,techSeen:{},mileSeen:{},
+    stats:{mowTime:0,plots:0,bales:0,trips:0,faints:0,playTime:0,soldUnits:0,soldCoins:0,sellTrips:0},
     ach:{},sound:true,quality:1,lastSeen:Date.now(),started:Date.now()
   };
 }
@@ -456,49 +532,73 @@ function load(){
     const raw=localStorage.getItem("grassClearSaveV1");
     if(!raw)return null;
     const s=JSON.parse(raw),f=freshState();
+    s._legacy=(s.bagTier===undefined);
     for(const k in f)if(s[k]===undefined)s[k]=f[k];
     for(const k in f.suit)if(s.suit[k]===undefined)s.suit[k]=0;
     for(const k in f.auto)if(s.auto[k]===undefined)s.auto[k]=0;
+    if(!s.attr)s.attr={radius:0,power:0,cool:0};
+    if(!s.logi)s.logi={drone:0,price:0};
+    if(!s.techSeen)s.techSeen={};
+    if(!s.mileSeen)s.mileSeen={};
+    if(!s.stats)s.stats=f.stats;
+    for(const k in f.stats)if(s.stats[k]===undefined)s.stats[k]=0;
     return s;
   }catch(e){return null}
 }
 state=load()||freshState();
+if(state.world===undefined)state.world=null;
 
-function patchArr(i){
-  if(!state.patches[i])state.patches[i]=new Array(GRID*GRID).fill(0).join(",");
-  let a=state.patches[i].split(",").map(Number);
-  if(a.length!==GRID*GRID){ /* 旧存档 12x12 -> 24x24 重采样 */
-    const og=Math.round(Math.sqrt(a.length))||12,out=new Array(GRID*GRID).fill(0);
-    for(let gz=0;gz<GRID;gz++)for(let gx=0;gx<GRID;gx++)
-      out[gz*GRID+gx]=a[Math.min(og-1,Math.floor(gz/GRID*og))*og+Math.min(og-1,Math.floor(gx/GRID*og))]||0;
-    a=out;state.patches[i]=a.join(",");
+function patchArr(i){ /* 旧存档兼容：仅迁移时读旧地块进度 */
+  if(!state.patches[i])return new Array(576).fill(0);
+  return state.patches[i].split(",").map(Number);
+}
+function plotFrac(i){return globalFrac()}
+function meadowFrac(){return globalFrac()}
+function migrateWorld(){
+  const hasCells=state.world&&state.world.cells&&Object.keys(state.world.cells).length>0;
+  const hasProgress=state.world&&(state.world.credit>0||state.world.cleared>0);
+  if(hasCells||hasProgress)return;
+  const hasOld=(state.plotsDone&&state.plotsDone.length)||(state.patches&&Object.keys(state.patches).length);
+  if(!hasOld){if(!state.world)state.world={cells:{},cleared:0,credit:0};return}
+  let credit=0,bonusCoins=0;
+  const done=(state.plotsDone||[]).length;
+  credit+=done*2500; bonusCoins+=done*3000;
+  if(state.patches)for(const k in state.patches){
+    const a=String(state.patches[k]).split(",").map(Number);
+    if(a.length){let sum=0;for(const v of a)sum+=v;credit+=sum/(a.length*100)*1200}
   }
-  return a;
-}
-function setPatchArr(i,a){state.patches[i]=a.map(v=>Math.round(Math.min(100,Math.max(0,v))*100)/100).join(",");clearTexDirty=true}
-function plotFrac(i){
-  if(state.plotsDone.includes(i))return 1;
-  const a=patchArr(i);let s=0;for(const v of a)s+=v;
-  return s/(GRID*GRID*100);
-}
-function meadowFrac(){
-  let s=0;for(let i=0;i<PLOT_COUNT;i++)s+=plotFrac(i);
-  return s/PLOT_COUNT;
+  state.world={cells:{},cleared:0,credit:Math.round(credit)};
+  state.regions=[true,true,true,true,true];
+  if(bonusCoins>0){state.coins+=bonusCoins;state.totalCoins+=bonusCoins}
+  state.patches={};state.plotsDone=[];
 }
 function regionOf(i){return Math.floor(i/PLOTS_PER_REGION)}
-function plotUnlocked(i){
-  if(!state.regions[regionOf(i)])return false;
-  if(i===0)return true;
-  return state.plotsDone.includes(i-1)||plotFrac(i)>0||state.plotsDone.includes(i);
+migrateWorld();
+if(state._legacy){ /* 旧版本存档：保留金币/工具/进度，补一笔改版补偿 */
+  delete state._legacy;
+  state.bagUnits=0;state.bagValue=0;
+  if(state.totalCoins>0){const comp=Math.round(clearedArea()*2+state.tool*800+500);
+    state.coins+=comp;state.totalCoins+=comp;}
 }
+if((state.shift||1)>1&&!state.hearts)state.hearts=(state.shift-1)*5;
+if(state.eraSeen===undefined)state.eraSeen=eraIndex(); /* 旧存档静默对齐纪元，不弹仪式 */
+try{document.body.dataset.era=eraIndex()}catch(e){}
+for(let i=0;i<=Math.min(11,state.tool+1);i++)state.techSeen["tool"+i]=true;
+function plotUnlocked(i){return true}
+function toolUnlocked(i){return clearedArea()>=TOOLS[i].unlock||!!state.techSeen["tool"+i]}
+function sectionUnlocked(id){return clearedArea()>=(SECTION_UNLOCK[id]||0)}
 
 /* ================= 派生数值 ================= */
-function pressureMul(){return Math.pow(1.18,state.suit.pressure)}
+function pressureMul(){return Math.pow(1.06,state.suit.pressure)}
+function bagCap(){return BAGCAP[state.bagTier]*(1+(state.hearts||0)*0.04)}
+function bagFull(){return state.bagUnits>=bagCap()-1e-6}
+function attrCost(a){return Math.round(a.base*Math.pow(a.growth,state.attr[a.id]))}
+function autoSellRate(){return bagCap()*0.007*(state.logi.drone||0)} /* 捆/秒 */
 function tankCap(){return tankCapFor(state.suit.tank)*(1+state.vehicle*0.35)}
 function cartCap(){return 260*Math.pow(1.16,state.suit.tank)}
 function warehouseCap(){return 900+state.auto.breaker*260+state.auto.conveyor*520}
-function mowDps(){return TOOLS[state.tool].dps*pressureMul()*VEHICLES[state.vehicle].spray}
-function mowRadius(){return TOOLS[state.tool].radius*VEHICLES[state.vehicle].radius*Math.pow(1.04,state.suit.jetpack)}
+function mowDps(){return TOOLS[state.tool].dps*pressureMul()*VEHICLES[state.vehicle].spray*Math.pow(1.04,state.attr.power)}
+function mowRadius(){return TOOLS[state.tool].radius*VEHICLES[state.vehicle].radius*Math.pow(1.015,state.suit.jetpack)*Math.pow(1.025,state.attr.radius)*(1+(state.hearts||0)*0.015)}
 function moveSpeed(){return 11*VEHICLES[state.vehicle].speed*Math.pow(1.07,state.suit.speed)*Math.pow(1.06,state.suit.jets)*Math.pow(1.09,state.suit.jetpack)}
 function fatigueRate(){return 100/(95*Math.pow(1.22,state.suit.shield))}
 function refillRate(){return 26*Math.pow(1.30,state.suit.refill)}
@@ -567,6 +667,7 @@ const player={x:0,z:26,yaw:0,pitch:-0.12,bob:0};
 const CART={x:0,z:33};
 const HAY_NODES=[{x:-24,z:-16},{x:-30,z:-4},{x:-20,z:-26},{x:-34,z:-18},{x:-14,z:-34}];
 const WAREHOUSE={x:10,z:-8},SHOPBOARD={x:20,z:4};
+const FIELD_STATION={x:11,z:30},FARM_STATION={x:4,z:22}; /* 农场收购站：大本营皮卡 + 农场站 */
 window.__titleOpen=true;
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
   CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
@@ -591,7 +692,7 @@ const camera=new THREE.PerspectiveCamera(68,1,0.1,1600);
 let baseFov=68;
 camera.rotation.order="YXZ";
 scene.add(camera);
-const camLight=new THREE.PointLight(0xfff4dc,0.5,7);camLight.position.set(0,0.3,0.4);camera.add(camLight);
+const camLight=new THREE.PointLight(0xfff4dc,0.3,7);camLight.position.set(0,0.3,0.4);camera.add(camLight);
 
 function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 function qualityLabel(){return["低","中","高"][state.quality]||"中"}
@@ -601,6 +702,7 @@ function fieldH(x,z){
   let h=Math.sin(x*0.045)*Math.cos(z*0.052)*0.55+Math.sin(x*0.013+1.7)*Math.cos(z*0.017)*1.1;
   const far=Math.max(0,Math.min(1,(r-52)/90));
   h+=far*far*(Math.sin(x*0.02+0.6)*Math.cos(z*0.016)*7+Math.sin((x+z)*0.008)*5);
+  if(r>WORLD_R-46)h-=(r-(WORLD_R-46))*0.22; /* 星球边缘沉入海洋 */
   return h;
 }
 function groundY(x,z){return state.loc==="field"||window.__titleOpen?fieldH(x,z):0}
@@ -630,10 +732,10 @@ const grassGroundTex=canvasTex(512,512,(g,w,h)=>{
     const x=hash(i+11)*w,y=hash(i+311)*h,r=14+hash(i+611)*54;
     g.ellipse(x,y,r,r*0.62,hash(i)*3,0,7);g.fill();
   }
-  for(let i=0;i<5200;i++){ /* 草叶笔触 */
+  for(let i=0;i<9000;i++){ /* 草叶笔触 */
     const x=hash(i+101)*w,y=hash(i+401)*h,l=4+hash(i+701)*8,a=-Math.PI/2+(hash(i+1001)-0.5)*0.9;
     g.strokeStyle=["rgba(140,220,90,0.75)","rgba(70,150,44,0.8)","rgba(180,240,120,0.6)","rgba(40,105,26,0.85)"][i%4];
-    g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
+    g.lineWidth=1.15;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
   }
   speckle(g,w,h,260,["rgba(255,255,255,0.9)","rgba(253,224,71,0.9)","rgba(249,168,212,0.85)"],2,3.4,5000);
   speckle(g,w,h,900,["rgba(30,70,18,0.5)","rgba(150,220,100,0.35)"],2,4,7000);
@@ -906,7 +1008,7 @@ function makeSky(top,mid,bottom){
 const hemi=new THREE.HemisphereLight(0xbfe3ff,0x4a7a34,0.95);scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xfff2d0,1.85);
 sunLight.castShadow=true;
-sunLight.shadow.mapSize.set(1024,1024);
+sunLight.shadow.radius=4;sunLight.shadow.mapSize.set(1024,1024);
 sunLight.shadow.camera.left=-58;sunLight.shadow.camera.right=58;
 sunLight.shadow.camera.top=58;sunLight.shadow.camera.bottom=-58;
 sunLight.shadow.camera.near=1;sunLight.shadow.camera.far=320;
@@ -918,7 +1020,7 @@ const fieldGroup=new THREE.Group(),farmGroup=new THREE.Group();
 scene.add(fieldGroup);scene.add(farmGroup);
 const fieldSky=makeSky(0x2f7fd0,0x7ec8f2,0xd8f3ff);fieldGroup.add(fieldSky.mesh);
 const farmSky=makeSky(0x2f7fd0,0x7ec8f2,0xd8f3ff);farmGroup.add(farmSky.mesh);
-const fieldFog=new THREE.Fog(0xbfe3f5,95,520);
+const fieldFog=new THREE.Fog(0xc4e2f2,120,640);
 const farmFog=new THREE.Fog(0xbfe3f5,110,560);
 
 /* 云朵（两场景共用构建） */
@@ -950,22 +1052,28 @@ const clearData=new Uint8Array(GRID*GRID*4);
 const clearTex=new THREE.DataTexture(clearData,GRID,GRID,THREE.RGBAFormat);
 clearTex.magFilter=THREE.LinearFilter;clearTex.minFilter=THREE.LinearFilter;
 clearTex.wrapS=clearTex.wrapT=THREE.ClampToEdgeWrapping;
-const tileDisp={arr:new Float32Array(GRID*GRID),plot:-1};
+const clearOriginVec={x:-PLOT_SIZE/2,z:-PLOT_SIZE/2}; /* 纹理窗口左下角世界坐标 */
+let clearOriginKey="";
 function refreshClearTex(force){
-  if(tileDisp.plot!==state.plot){
-    tileDisp.plot=state.plot;
-    const a=patchArr(state.plot);
-    for(let i=0;i<GRID*GRID;i++)tileDisp.arr[i]=a[i];
-    force=true;
-  }
+  const snap=24;
+  const ox=Math.round((player.x-PLOT_SIZE/2)/snap)*snap,oz=Math.round((player.z-PLOT_SIZE/2)/snap)*snap;
+  const key=ox+","+oz;
+  if(key!==clearOriginKey){clearOriginKey=key;clearOriginVec.x=ox;clearOriginVec.z=oz;force=true}
   if(!force&&!clearTexDirty)return;
   clearTexDirty=false;
-  for(let gz=0;gz<GRID;gz++)for(let gx=0;gx<GRID;gx++){
-    const v=Math.max(0,Math.min(255,tileDisp.arr[gz*GRID+gx]*2.55));
+  clearData.fill(0);
+  const cells=state.world?state.world.cells:{};
+  for(const k in cells){
+    const c=k.indexOf(","),ix=+k.slice(0,c),iz=+k.slice(c+1);
+    const wx=ix*CELL,wz=iz*CELL;
+    const gx=Math.floor((wx-ox)/CELL),gz=Math.floor((wz-oz)/CELL);
+    if(gx<0||gz<0||gx>=GRID||gz>=GRID)continue;
+    const v=Math.max(0,Math.min(255,cells[k]*2.55));
     const o=(gz*GRID+gx)*4;
     clearData[o]=v;clearData[o+1]=v;clearData[o+2]=v;clearData[o+3]=255;
   }
   clearTex.needsUpdate=true;
+  if(typeof grassUniforms!=="undefined")grassUniforms.uClearOrigin.value.set(clearOriginVec.x,clearOriginVec.z);
 }
 const grassUniforms={
   uTime:{value:0},
@@ -975,13 +1083,14 @@ const grassUniforms={
   uMid:{value:new THREE.Color(0x57b52e)},
   uTip:{value:new THREE.Color(0xa8e063)},
   uClear:{value:clearTex},
+  uClearOrigin:{value:new THREE.Vector2(-PLOT_SIZE/2,-PLOT_SIZE/2)},
   uFogColor:{value:new THREE.Color(0xbfe3f5)},
   uFogNear:{value:95},uFogFar:{value:520}
 };
 let grassMesh=null;
 function bladeGeometry(){
   /* 细长弯曲叶片：6 段，宽度收窄，顶端自然弯垂 */
-  const rows=[[0,0.031,0],[0.2,0.028,0.012],[0.42,0.023,0.04],[0.65,0.016,0.085],[0.85,0.008,0.145],[1,0.001,0.21]];
+  const rows=[[0,0.042,0],[0.2,0.038,0.012],[0.42,0.031,0.04],[0.65,0.022,0.085],[0.85,0.011,0.145],[1,0.001,0.21]];
   const pos=[],uv=[],idx=[];
   rows.forEach(function(r,i){
     pos.push(-r[1],r[0],r[2], r[1],r[0],r[2]);
@@ -994,39 +1103,30 @@ function bladeGeometry(){
   g.setIndex(idx);
   return g;
 }
-function buildGrass(){
+let grassCenter={x:0,z:26};
+function buildGrass(cx,cz){
+  if(cx===undefined){cx=player.x;cz=player.z}
+  grassCenter={x:cx,z:cz};
   if(grassMesh){fieldGroup.remove(grassMesh);grassMesh.geometry.dispose();grassMesh.material.dispose()}
   const q=state.quality;
-  const inCount=[20000,48000,82000][q]||48000;
-  const outCount=[8000,12000,20000][q]||12000;
-  const total=inCount+outCount;
+  const total=[26000,58000,96000][q]||58000;
   const offsets=new Float32Array(total*3),scales=new Float32Array(total),
         rots=new Float32Array(total),mixes=new Float32Array(total),inPlot=new Float32Array(total);
-  const half=PLOT_SIZE/2;
-  let n=0;
-  /* 地块内：网格抖动分布，避开补给车 */
-  const perCluster=6,clusters=Math.ceil(inCount/perCluster);
-  const side=Math.ceil(Math.sqrt(clusters));
-  for(let gz=0;gz<side&&n<inCount;gz++)for(let gx=0;gx<side&&n<inCount;gx++)for(let cb=0;cb<perCluster&&n<inCount;cb++){
-    const cx0=-half+(gx+0.5)/side*PLOT_SIZE+(hash(gx*131+gz*17)-0.5)*1.1;
-    const cz0=-half+(gz+0.5)/side*PLOT_SIZE+(hash(gx*57+gz*149)-0.5)*1.1;
+  let n=0,guard=0;
+  const perCluster=6,clusters=Math.ceil(total/perCluster);
+  const chunkSeed=Math.round(cx/44)*7919+Math.round(cz/44)*104729;
+  for(let ci=0;ci<clusters&&n<total;ci++)for(let cb=0;cb<perCluster&&n<total;cb++){
+    const ba=hash(ci*13+chunkSeed)*Math.PI*2;
+    const br=112*Math.pow(hash(ci*17+chunkSeed+9),1.45); /* 近处加密，远处稀疏 */
+    const cx0=cx+Math.cos(ba)*br,cz0=cz+Math.sin(ba)*br;
     const ca=hash(n*13+5)*Math.PI*2,cr=Math.pow(hash(n*17+9),0.6)*0.42;
     const x=cx0+Math.cos(ca)*cr,z=cz0+Math.sin(ca)*cr;
+    if(Math.hypot(x-cx,z-cz)>112)continue;
+    if(Math.hypot(x,z)>WORLD_R-2)continue;
     if(Math.hypot(x-CART.x,z-CART.z)<4.6)continue;
     offsets[n*3]=x;offsets[n*3+1]=fieldH(x,z)-0.03;offsets[n*3+2]=z;
-    scales[n]=0.72+hash(n*3+1)*0.55;rots[n]=hash(n*3+2)*Math.PI;
+    scales[n]=0.52+hash(n*3+1)*0.45;rots[n]=hash(n*3+2)*Math.PI;
     mixes[n]=hash(n*3+3);inPlot[n]=1;n++;
-  }
-  /* 地块外草原 */
-  let guard=0;
-  while(n<total&&guard++<outCount*4){
-    const a=hash(n*7+guard)*Math.PI*2;
-    const r=half+2+Math.pow(hash(n*11+guard),1.6)*135;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(Math.abs(x)<half+1.5&&Math.abs(z)<half+1.5)continue;
-    offsets[n*3]=x;offsets[n*3+1]=fieldH(x,z)-0.03;offsets[n*3+2]=z;
-    scales[n]=(0.75+hash(n*3+1)*0.65)*(r>120?1.6:1);rots[n]=hash(n*3+2)*Math.PI;
-    mixes[n]=hash(n*3+3);inPlot[n]=0;n++;
   }
   const geo=bladeGeometry();
   geo.instanceCount=n;
@@ -1039,14 +1139,14 @@ function buildGrass(){
     uniforms:grassUniforms,side:THREE.DoubleSide,
     vertexShader:[
       "attribute vec3 aOffset;attribute float aScale;attribute float aRot;attribute float aMix;attribute float aInPlot;",
-      "uniform float uTime;uniform vec3 uPlayer;uniform vec4 uMow;uniform sampler2D uClear;",
+      "uniform float uTime;uniform vec3 uPlayer;uniform vec4 uMow;uniform sampler2D uClear;uniform vec2 uClearOrigin;",
       "varying float vY;varying float vMix;varying float vClear;varying float vDist;varying float vShade;varying float vUx;",
       "void main(){",
       " vY=uv.y;vMix=aMix;vUx=uv.x;",
-      " vec2 cuv=(aOffset.xz+"+half.toFixed(1)+")/"+PLOT_SIZE.toFixed(1)+";",
+      " vec2 cuv=(aOffset.xz-uClearOrigin)/"+PLOT_SIZE.toFixed(1)+";",
       " float clear=aInPlot>0.5?texture2D(uClear,cuv).r:0.0;",
       " vClear=clear;",
-      " float clearC=smoothstep(0.04,0.88,clear);",
+      " float clearC=smoothstep(0.0,0.55,pow(clear,0.42));",
       " float h=aScale*mix(1.0,0.018,clearC);",
       " vec3 p=position;p.x*=(0.65+fract(aMix*7.31)*0.8)*(1.0-clearC*0.6);p.y*=h;p.z*=h;",
       " float c=cos(aRot),s=sin(aRot);",
@@ -1081,7 +1181,7 @@ function buildGrass(){
       " if(vMix>0.962&&vMix<=0.996&&vY>0.8)col=mix(col,vec3(0.98,0.62,0.78),smoothstep(0.8,1.0,vY)*0.85);",
       " col*=0.78+0.44*(1.0-abs(vUx-0.5)*2.0);",
       " col*=0.9+vMix*0.34;",
-      " col=mix(col,vec3(0.55,0.58,0.3),smoothstep(0.04,0.88,vClear)*0.8);",
+      " col=mix(col,vec3(0.55,0.58,0.3),smoothstep(0.0,0.55,pow(vClear,0.42))*0.8);",
       " col*=mix(0.74,1.3,vY*vY)*vShade;",
       " float f=smoothstep(uFogNear,uFogFar,vDist);",
       " col=mix(col,uFogColor,f);",
@@ -1110,30 +1210,39 @@ function displacedCone(r,h,seg,seed,rough){
 }
 function buildFieldScene(){
   /* 地块地面（割草痕迹 shader 混合） */
-  const pg=new THREE.PlaneGeometry(PLOT_SIZE,PLOT_SIZE,64,64);
+  const pg=new THREE.PlaneGeometry(WORLD_R*2+160,WORLD_R*2+160,150,150);
   pg.rotateX(-Math.PI/2);
   const pp=pg.attributes.position;
   for(let i=0;i<pp.count;i++)pp.setY(i,fieldH(pp.getX(i),pp.getZ(i))+0.02);
   pg.computeVertexNormals();
   const groundTex=grassGroundTex.clone();groundTex.needsUpdate=true;
-  groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(34,34);groundTex.anisotropy=8;
+  groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(300,300);groundTex.anisotropy=8;
   const mowed=mowedTex.clone();mowed.needsUpdate=true;
-  mowed.wrapS=mowed.wrapT=THREE.RepeatWrapping;mowed.repeat.set(34,34);mowed.anisotropy=8;
+  mowed.wrapS=mowed.wrapT=THREE.RepeatWrapping;mowed.repeat.set(300,300);mowed.anisotropy=8;
   plotGroundMat=new THREE.MeshStandardMaterial({map:groundTex,roughness:0.96});
   plotGroundMat.onBeforeCompile=function(sh){
     sh.uniforms.uClear={value:clearTex};
     sh.uniforms.uMowed={value:mowed};
+    sh.uniforms.uClearOrigin=grassUniforms.uClearOrigin;
     sh.vertexShader=sh.vertexShader
       .replace("#include <common>","#include <common>\nvarying vec3 vWPos;")
       .replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;");
     sh.fragmentShader=sh.fragmentShader
-      .replace("#include <common>","#include <common>\nvarying vec3 vWPos;\nuniform sampler2D uClear;\nuniform sampler2D uMowed;")
+      .replace("#include <common>","#include <common>\nvarying vec3 vWPos;\nuniform sampler2D uClear;\nuniform sampler2D uMowed;\nuniform vec2 uClearOrigin;")
       .replace("#include <map_fragment>",[
         "vec4 sampledDiffuseColor=texture2D(map,vUv);",
-        "vec2 cuv2=(vWPos.xz+"+(PLOT_SIZE/2).toFixed(1)+")/"+PLOT_SIZE.toFixed(1)+";",
-        "float clearF=smoothstep(0.06,0.62,texture2D(uClear,cuv2).r);",
+        "vec2 cuv2=(vWPos.xz-uClearOrigin)/"+PLOT_SIZE.toFixed(1)+";",
+        "float clearF=smoothstep(0.01,0.42,pow(texture2D(uClear,cuv2).r,0.5));",
         "vec4 mowedColor=texture2D(uMowed,vUv);",
-        "diffuseColor*=mix(sampledDiffuseColor,mowedColor,clearF);"
+        "vec3 biomeTint=vec3(1.0);",
+        "float br=length(vWPos.xz);float ba=atan(vWPos.z,vWPos.x);",
+        "if(br>210.0){",
+        " if(ba>-0.785&&ba<=0.785)biomeTint=vec3(1.08,0.94,1.02);",
+        " else if(ba>0.785&&ba<=2.356)biomeTint=vec3(0.92,1.05,1.0);",
+        " else if(ba>2.356||ba<=-2.356)biomeTint=vec3(1.25,1.32,1.45);",
+        " else biomeTint=vec3(0.9,1.08,0.98);",
+        " biomeTint=mix(vec3(1.0),biomeTint,smoothstep(210.0,330.0,br));}",
+        "diffuseColor*=mix(sampledDiffuseColor*vec4(biomeTint,1.0),mowedColor,clearF);"
       ].join("\n"));
   };
   const plotGround=new THREE.Mesh(pg,plotGroundMat);
@@ -1158,17 +1267,22 @@ function buildFieldScene(){
   outerTex.wrapS=outerTex.wrapT=THREE.RepeatWrapping;outerTex.repeat.set(120,120);
   outerGroundMat=new THREE.MeshStandardMaterial({map:outerTex,roughness:0.97,vertexColors:true});
   const outer=new THREE.Mesh(og,outerGroundMat);
-  outer.receiveShadow=true;fieldGroup.add(outer);
+  outer.visible=false;fieldGroup.add(outer);
+  const ocean=addMesh(fieldGroup,new THREE.CircleGeometry(1500,48),
+    new THREE.MeshStandardMaterial({color:0x1d7fb8,roughness:0.12,metalness:0.3,emissive:0x0a4a72,emissiveIntensity:0.4}),
+    0,-3.2,0,false);
+  ocean.rotation.x=-Math.PI/2;
   /* 远山 */
-  const mountMat=new THREE.MeshStandardMaterial({map:rockTex,color:0x7d9cbd,roughness:0.95,flatShading:true});
-  const snowMat=mat(0xf4f9ff,0.65);
+  const mountMat=new THREE.MeshStandardMaterial({map:rockTex,color:0x6f8fb4,roughness:0.97,flatShading:true});
+  const mountMat2=new THREE.MeshStandardMaterial({map:rockTex,color:0x87a8c4,roughness:0.97,flatShading:true});
+  const snowMat=mat(0xeef6ff,0.6);
   for(let i=0;i<30;i++){
-    const a=i/30*Math.PI*2+hash(i)*0.17,r=470+hash(i+40)*210;
-    const h=72+hash(i+9)*105,rad=85+hash(i+3)*95;
+    const a=i/30*Math.PI*2+hash(i)*0.17,r=990+hash(i+40)*260;
+    const h=110+hash(i+9)*150,rad=130+hash(i+3)*140;
     const mx=Math.cos(a)*r,mz=Math.sin(a)*r;
-    const m=addMesh(fieldGroup,displacedCone(rad,h,9,i*13,0.4),mountMat,mx,h/2-16,mz,false);
+    const m=addMesh(fieldGroup,displacedCone(rad,h,11,i*13,0.42),i%2?mountMat:mountMat2,mx,h/2-16,mz,false);
     m.rotation.y=hash(i)*3;
-    const cap=addMesh(fieldGroup,displacedCone(rad*0.34,h*0.36,9,i*17,0.3),snowMat,mx,h-16-h*0.18,mz,false);
+    const cap=addMesh(fieldGroup,displacedCone(rad*0.27,h*0.29,11,i*17,0.3),snowMat,mx,h-16-h*0.145,mz,false);
     cap.rotation.y=m.rotation.y;
   }
   /* 近处丘陵 */
@@ -1180,10 +1294,10 @@ function buildFieldScene(){
     hill.scale.y=0.42;hill.castShadow=false;
   }
   /* 地块围栏 + 大门 */
-  buildFence(fieldGroup,PLOT_SIZE/2+2.2,true);
+  /* 无围栏：整颗星球自由走 */
   /* 角落旗帜 */
   const flagCols=[0x38bdf8,0xf59e0b,0x22c55e,0xe879f9];
-  const half=PLOT_SIZE/2;
+  const half=46;
   [[-half,-half],[half,-half],[-half,half],[half,half]].forEach(function(cn,i){
     const g=new THREE.Group();
     g.position.set(cn[0],fieldH(cn[0],cn[1]),cn[1]);fieldGroup.add(g);
@@ -1200,7 +1314,7 @@ function buildFieldScene(){
   plotSignCtx=sc.getContext("2d");
   plotSignTex=new THREE.CanvasTexture(sc);plotSignTex.encoding=THREE.sRGBEncoding;
   const signG=new THREE.Group();
-  signG.position.set(-13,fieldH(-13,half+3.4),half+3.4);fieldGroup.add(signG);
+  signG.position.set(-13,fieldH(-13,42),42);fieldGroup.add(signG);
   for(const s of[-2.2,2.2])cyl(signG,0.14,0.17,4.6,texMat(woodTex),s,2.3,0,10);
   const board=addMesh(signG,new THREE.BoxGeometry(6.4,2.8,0.22),
     [texMat(woodTex),texMat(woodTex),texMat(woodTex),texMat(woodTex),
@@ -1238,7 +1352,7 @@ function buildFieldScene(){
     anim.floaters.push({obj:duck,y:0.32,phase:i*2.2,spin:0});
   }
   /* 环境粒子（花瓣/落叶/雪） */
-  const N=150;ambientData=new Float32Array(N*4);
+  const N=90;ambientData=new Float32Array(N*4);
   const apos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
     ambientData[i*4]=(hash(i+501)-0.5)*170;ambientData[i*4+1]=hash(i+900)*9;
@@ -1246,8 +1360,8 @@ function buildFieldScene(){
   }
   const aGeo=new THREE.BufferGeometry();
   aGeo.setAttribute("position",new THREE.BufferAttribute(apos,3));
-  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.17,
-    transparent:true,opacity:0.22,depthWrite:false}));
+  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.11,
+    transparent:true,opacity:0.15,depthWrite:false}));
   fieldGroup.add(ambientPts);
   /* 鸟群 */
   for(let i=0;i<9;i++){
@@ -1289,6 +1403,13 @@ function buildFence(parent,half,gate){
     dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);
   });
   posts.castShadow=true;posts.receiveShadow=true;parent.add(posts);
+  const caps=new THREE.InstancedMesh(new THREE.ConeGeometry(0.34,0.42,4),texMat(redWoodTex),positions.length);
+  positions.forEach(function(p,i){
+    const y=parent===fieldGroup?fieldH(p[0],p[1]):0;
+    dummy.position.set(p[0],y+2.42,p[1]);dummy.rotation.set(0,Math.PI/4,0);
+    dummy.scale.setScalar(0.94+hash(i+5)*0.14);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix);
+  });
+  caps.castShadow=true;parent.add(caps);
   const railMat=texMat(woodTex,0xd8c0a0);
   function rail(x1,z1,x2,z2){
     const len=Math.hypot(x2-x1,z2-z1),ang=Math.atan2(x2-x1,z2-z1);
@@ -1323,14 +1444,13 @@ function buildFence(parent,half,gate){
 }
 function drawPlotSign(){
   const g=plotSignCtx;if(!g)return;
-  const region=REGIONS[regionOf(state.plot)];
   g.clearRect(0,0,512,224);
   g.fillStyle="#fff8e6";g.beginPath();g.roundRect(4,4,504,216,26);g.fill();
   g.strokeStyle="#65a30d";g.lineWidth=10;g.beginPath();g.roundRect(14,14,484,196,20);g.stroke();
   g.textAlign="center";g.fillStyle="#365314";
-  g.font="900 62px sans-serif";g.fillText(region.name,256,92);
+  g.font="900 62px sans-serif";g.fillText("草原地球",256,92);
   g.fillStyle="#4d7c0f";g.font="900 56px sans-serif";
-  g.fillText("地块 "+(state.plot+1)+" / "+PLOT_COUNT,256,172);
+  g.fillText("已清理 "+fmt(clearedArea())+" ㎡",256,172);
   plotSignTex.needsUpdate=true;
 }
 
@@ -1348,7 +1468,18 @@ function canopyGeometry(seed){
   g.computeVertexNormals();
   return g;
 }
-const trunkMat=new THREE.MeshStandardMaterial({map:woodTex,color:0x8a6a4a,roughness:0.95});
+const barkTex=canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle="#6e4f30";g.fillRect(0,0,w,h);
+  for(let i=0;i<150;i++){
+    const x=hash(i+21)*w;g.strokeStyle=["rgba(46,30,16,0.75)","rgba(140,104,66,0.7)","rgba(96,66,38,0.8)","rgba(180,144,100,0.45)"][i%4];
+    g.lineWidth=2+hash(i+3)*5;g.beginPath();g.moveTo(x,-6);
+    for(let y=0;y<=h;y+=32)g.lineTo(x+Math.sin(y*0.05+i)*5,y);
+    g.stroke();
+  }
+  speckle(g,w,h,500,["rgba(40,26,14,0.55)","rgba(190,156,112,0.4)"],2,4,21000);
+},1);
+barkTex.wrapS=barkTex.wrapT=THREE.RepeatWrapping;barkTex.repeat.set(2,2);
+const trunkMat=new THREE.MeshStandardMaterial({map:barkTex,color:0xa8845e,roughness:0.97});
 function buildTrees(parent,positions,regionIdx){
   if(!positions.length)return;
   const dummy=new THREE.Object3D(),col=new THREE.Color();
@@ -1379,7 +1510,7 @@ function buildTrees(parent,positions,regionIdx){
   }
   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34,0.62,4.6,9),trunkMat,positions.length);
   const canopyMat=new THREE.MeshStandardMaterial({map:canopyTex,roughness:0.92,flatShading:true});
-  const blobsPerTree=regionIdx===3?3:4;
+  const blobsPerTree=regionIdx===3?3:6;
   const canopies=new THREE.InstancedMesh(canopyGeometry(regionIdx*77+5),canopyMat,positions.length*blobsPerTree);
   const baseCol=new THREE.Color(REGIONS[regionIdx].tree);
   let bn=0;
@@ -1402,10 +1533,10 @@ function buildTrees(parent,positions,regionIdx){
     }else{
       for(let k=0;k<blobsPerTree;k++){
         const a=k/blobsPerTree*Math.PI*2+hash(i+k)*0.8;
-        const off=k===0?0:1.55*s;
+        const off=k===0?0:(k<3?1.35:1.95)*s;
         dummy.position.set(p[0]+Math.cos(a)*off,y+(5.6+(k===0?1.1:hash(i+k+9)*0.9))*s,p[1]+Math.sin(a)*off);
         dummy.rotation.set(hash(bn)*3,hash(bn+4)*3,0);
-        const r=(k===0?3.1:2.25)*s*(0.9+hash(bn+7)*0.3);
+        const r=(k===0?3.0:k<3?2.3:1.75)*s*(0.9+hash(bn+7)*0.3);
         dummy.scale.set(r,r*0.88,r);dummy.updateMatrix();
         canopies.setMatrixAt(bn,dummy.matrix);
         col.copy(baseCol).offsetHSL((hash(bn+11)-0.5)*0.035,(hash(bn+13)-0.5)*0.1,0.16+(hash(bn+17)-0.5)*0.1);
@@ -1413,6 +1544,19 @@ function buildTrees(parent,positions,regionIdx){
       }
     }
   });
+  /* 分叉枝干：每棵 3 根斜枝伸进树冠 */
+  const branches=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.2,2.6,7),trunkMat,positions.length*3);
+  positions.forEach(function(p,i){
+    const y=fieldH(p[0],p[1]),s=0.85+hash(i*3+regionIdx)*0.75;
+    for(let k=0;k<3;k++){
+      const a=k/3*Math.PI*2+hash(i+k*7)*0.9;
+      dummy.position.set(p[0]+Math.cos(a)*0.85*s,y+4.35*s,p[1]+Math.sin(a)*0.85*s);
+      dummy.rotation.set(Math.sin(a)*0.72,0,-Math.cos(a)*0.72);
+      dummy.scale.set(s,s,s);dummy.updateMatrix();
+      branches.setMatrixAt(i*3+k,dummy.matrix);
+    }
+  });
+  branches.castShadow=true;parent.add(branches);
   trunks.castShadow=true;trunks.receiveShadow=true;
   canopies.castShadow=true;canopies.receiveShadow=true;
   parent.add(trunks);parent.add(canopies);
@@ -1421,8 +1565,11 @@ function buildTrees(parent,positions,regionIdx){
     canopies.geometry=displacedCone(1,1,9,41,0.22);
   }
 }
+let decorCenter={x:1e9,z:1e9};
 function buildRegionDecor(){
-  const regionIdx=regionOf(state.plot),region=REGIONS[regionIdx];
+  const regionIdx=biomeAt(player.x,player.z),region=REGIONS[regionIdx];
+  const CX=Math.round(player.x/48)*48,CZ=Math.round(player.z/48)*48;
+  decorCenter={x:CX,z:CZ};
   if(regionDecor){fieldGroup.remove(regionDecor)}
   regionDecor=new THREE.Group();fieldGroup.add(regionDecor);
   const dummy=new THREE.Object3D(),col=new THREE.Color();
@@ -1430,13 +1577,13 @@ function buildRegionDecor(){
   const treePos=[];
   for(let i=0;i<64;i++){
     const a=hash(i*3+regionIdx*101)*Math.PI*2;
-    const r=56+Math.pow(hash(i*7+regionIdx),1.35)*150;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const r=30+Math.pow(hash(i*7+regionIdx),1.35)*165;
+    const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r;
+    if(Math.hypot(x,z)>WORLD_R-8)continue;
+    if(Math.hypot(x-CART.x,z-CART.z)<14)continue;
     if(Math.hypot(x-64,z+52)<19)continue;
-    if(Math.abs(x)<52&&z>38&&z<70)continue;
     treePos.push([x,z]);
   }
-  treePos.push([-46,-30],[47,-38],[-48,18],[48,26],[-30,-48],[34,-47]);
   buildTrees(regionDecor,treePos,regionIdx);
   /* 花丛 */
   const flowerCount=[700,2600,500,650,1500][regionIdx]*(state.quality===0?0.45:state.quality===2?1.5:1);
@@ -1449,8 +1596,8 @@ function buildRegionDecor(){
     for(let i=0;i<perTex;i++){
       const inPlotF=hash(i*13+ti*7)<0.72;
       let x,z;
-      if(inPlotF){x=(hash(i*17+ti)-0.5)*74;z=(hash(i*19+ti+3)-0.5)*74}
-      else{const a=hash(i*23+ti)*Math.PI*2,r=44+hash(i*29+ti)*70;x=Math.cos(a)*r;z=Math.sin(a)*r}
+      if(inPlotF){x=CX+(hash(i*17+ti)-0.5)*190;z=CZ+(hash(i*19+ti+3)-0.5)*190}
+      else{const a=hash(i*23+ti)*Math.PI*2,r=60+hash(i*29+ti)*90;x=CX+Math.cos(a)*r;z=CZ+Math.sin(a)*r}
       dummy.position.set(x,fieldH(x,z),z);
       dummy.rotation.set(0,hash(i+ti)*Math.PI,0);
       dummy.scale.setScalar(0.62+hash(i*31+ti)*0.62);
@@ -1458,13 +1605,23 @@ function buildRegionDecor(){
     }
     im.castShadow=false;im.receiveShadow=false;
     regionDecor.add(im);
+    const im2=new THREE.InstancedMesh(geo,im.material,perTex);
+    for(let i=0;i<perTex;i++){im.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);
+      dummy.rotation.y+=Math.PI/2;dummy.updateMatrix();im2.setMatrixAt(i,dummy.matrix)}
+    regionDecor.add(im2);
   });
   /* 石头 + 灌木 */
-  const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),
+  const rockGeo=new THREE.IcosahedronGeometry(1,1);
+  {const rp=rockGeo.attributes.position;
+   for(let i=0;i<rp.count;i++){const vx=rp.getX(i),vy=rp.getY(i),vz=rp.getZ(i);
+     const k=1+(hash(Math.round(vx*31)+Math.round(vy*37)*57+Math.round(vz*41)*131)-0.5)*0.5;
+     rp.setXYZ(i,vx*k,vy*k*0.82,vz*k)}
+   rockGeo.computeVertexNormals();}
+  const rocks=new THREE.InstancedMesh(rockGeo,
     new THREE.MeshStandardMaterial({map:rockTex,roughness:0.96,flatShading:true}),90);
   for(let i=0;i<90;i++){
-    const a=hash(i*37+regionIdx)*Math.PI*2,r=45+hash(i*41)*120;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const a=hash(i*37+regionIdx)*Math.PI*2,r=26+hash(i*41)*150;
+    const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r;
     dummy.position.set(x,fieldH(x,z)+0.2,z);
     dummy.rotation.set(hash(i)*3,hash(i+4)*3,hash(i+8)*3);
     const s=0.5+Math.pow(hash(i+12),2)*3.2;
@@ -1477,8 +1634,8 @@ function buildRegionDecor(){
   const bushCol=new THREE.Color(region.tree);
   for(let i=0;i<110;i++){
     let x,z;
-    if(i<26){const a=hash(i*43)*Math.PI*2;x=Math.cos(a)*43.5;z=Math.sin(a)*43.5}
-    else{const a=hash(i*47)*Math.PI*2,r=48+hash(i*53)*105;x=Math.cos(a)*r;z=Math.sin(a)*r}
+    if(i<26){const a=hash(i*43)*Math.PI*2;x=CX+Math.cos(a)*52;z=CZ+Math.sin(a)*52}
+    else{const a=hash(i*47)*Math.PI*2,r=30+hash(i*53)*140;x=CX+Math.cos(a)*r;z=CZ+Math.sin(a)*r}
     dummy.position.set(x,fieldH(x,z)+0.55,z);
     dummy.rotation.set(0,hash(i)*3,0);
     const s=0.9+hash(i+6)*1.5;
@@ -1494,8 +1651,8 @@ function buildRegionDecor(){
   const shroomStem=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.13,0.34,8),
     mat(0xf3ead8,0.8),70);
   for(let i=0;i<70;i++){
-    const a=hash(i*83+regionIdx)*Math.PI*2,r=41+hash(i*89)*60;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r,y=fieldH(x,z),sc=0.7+hash(i+5)*1.1;
+    const a=hash(i*83+regionIdx)*Math.PI*2,r=20+hash(i*89)*120;
+    const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r,y=fieldH(x,z),sc=0.7+hash(i+5)*1.1;
     dummy.position.set(x,y+0.17*sc,z);dummy.rotation.set(0,hash(i)*3,0);
     dummy.scale.setScalar(sc);dummy.updateMatrix();shroomStem.setMatrixAt(i,dummy.matrix);
     dummy.position.set(x,y+0.42*sc,z);dummy.updateMatrix();shroomCap.setMatrixAt(i,dummy.matrix);
@@ -1520,8 +1677,8 @@ function buildRegionDecor(){
   }
   /* 干草捆点缀 */
   for(let i=0;i<9;i++){
-    const a=hash(i*59+regionIdx)*Math.PI*2,r=52+hash(i*61)*66;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const a=hash(i*59+regionIdx)*Math.PI*2,r=36+hash(i*61)*110;
+    const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r;
     const bale=cyl(regionDecor,1.35,1.35,2.1,texMat(hayTex),x,fieldH(x,z)+1.35,z,18);
     bale.rotation.z=Math.PI/2;bale.rotation.y=hash(i)*3;
     for(const off of[-0.65,0.65]){
@@ -1534,7 +1691,7 @@ function buildRegionDecor(){
   if(regionIdx===4){
     for(let i=0;i<14;i++){
       const a=hash(i*67)*Math.PI*2,r=95+hash(i*71)*170;
-      const x=Math.cos(a)*r,z=Math.sin(a)*r,y=16+hash(i*73)*42;
+      const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r,y=16+hash(i*73)*42;
       const isle=new THREE.Group();isle.position.set(x,y,z);regionDecor.add(isle);
       const top=cyl(isle,9+hash(i)*8,7+hash(i)*6,2.2,
         new THREE.MeshStandardMaterial({map:grassGroundTex,roughness:0.95}),0,0,0,18);
@@ -1551,8 +1708,8 @@ function buildRegionDecor(){
   if(regionIdx===3){
     const snowMat=mat(0xf6fbff,0.72);
     for(let i=0;i<40;i++){
-      const a=hash(i*79)*Math.PI*2,r=44+hash(i*83)*110;
-      const x=Math.cos(a)*r,z=Math.sin(a)*r;
+      const a=hash(i*79)*Math.PI*2,r=26+hash(i*83)*140;
+      const x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r;
       const pile=sph(regionDecor,1.6+hash(i)*3.4,snowMat,x,fieldH(x,z)+0.1,z);
       pile.scale.y=0.34;pile.castShadow=false;
     }
@@ -1739,6 +1896,53 @@ function buildCart(){
   }
   return g;
 }
+let priceSigns=[];
+function drawPriceSign(){
+  for(const ps of priceSigns){const g=ps.ctx;
+  g.fillStyle="#fff8e6";g.fillRect(0,0,512,320);
+  g.strokeStyle="#d97706";g.lineWidth=14;g.strokeRect(10,10,492,300);
+  g.textAlign="center";g.fillStyle="#7c2d12";
+  g.font="900 74px sans-serif";g.fillText("收购站",256,96);
+  g.fillStyle="#365314";g.font="900 58px sans-serif";
+  g.fillText("草价 "+fmtPrice(grassPricePerUnitAt(0,0))+" 金币/捆",256,188);
+  g.fillStyle="#92400e";g.font="700 40px sans-serif";
+  g.fillText("背包满了来这里卖草",256,262);
+  ps.tex.needsUpdate=true;}
+}
+function buildSellStation(parent,x,z,y,rotY){
+  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;parent.add(g);
+  const bodyM=mat(0xd97706,0.4,0.35),dark=mat(0x2b3444,0.55,0.5),steel=mat(0xaeb9c6,0.3,0.75);
+  /* 皮卡车 */
+  box(g,5.6,0.55,2.7,dark,0,0.95,0);
+  box(g,2.2,1.5,2.5,bodyM,1.55,1.95,0);            /* 车头 */
+  box(g,1.7,0.95,2.3,new THREE.MeshStandardMaterial({color:0x9fd8f2,roughness:0.15,metalness:0.4,emissive:0x2a6a9a,emissiveIntensity:0.35}),1.7,2.9,0);
+  box(g,3.1,0.28,2.6,bodyM,-1.15,1.35,0);          /* 车斗底 */
+  for(const sz of[-1.22,1.22])box(g,3.1,0.95,0.16,bodyM,-1.15,1.95,sz);
+  box(g,0.16,0.95,2.6,bodyM,-2.68,1.95,0);
+  for(let i=0;i<4;i++){const bale=cyl(g,0.72,0.72,1.15,texMat(hayTex),-2.0+(i%2)*1.55,2.15+Math.floor(i/2)*1.05,(i%2?0.55:-0.55),14);bale.rotation.x=Math.PI/2;}
+  for(const[wx,wz]of[[-1.9,-1.38],[-1.9,1.38],[1.9,-1.38],[1.9,1.38]]){
+    const wheel=cyl(g,0.68,0.68,0.4,dark,wx,0.68,wz,18);wheel.rotation.x=Math.PI/2;
+    const hub=cyl(g,0.32,0.32,0.46,mat(0xf5b301,0.4,0.5),wx,0.68,wz,14);hub.rotation.x=Math.PI/2;
+  }
+  box(g,0.5,0.32,2.2,mat(0x111111,0.3,0,0xfff2b0,1.8),2.72,1.75,0).castShadow=false; /* 车灯 */
+  /* 价格牌 */
+  const sc=document.createElement("canvas");sc.width=512;sc.height=320;
+  const signTex=new THREE.CanvasTexture(sc);signTex.encoding=THREE.sRGBEncoding;
+  priceSigns.push({ctx:sc.getContext("2d"),tex:signTex});
+  for(const sx of[-1.7,1.7])cyl(g,0.13,0.16,5.2,texMat(woodTex),sx,2.6,-3.1,10);
+  const board=addMesh(g,new THREE.BoxGeometry(5.4,3.3,0.22),
+    [texMat(woodTex),texMat(woodTex),texMat(woodTex),texMat(woodTex),
+     new THREE.MeshStandardMaterial({map:signTex,roughness:0.75}),texMat(woodTex)],0,5.6,-3.1);
+  board.rotation.y=Math.PI;
+  const glow=glowSprite(warmGlowTex,9,0.55);glow.position.set(0,3.4,-2);g.add(glow);
+  const pl=new THREE.PointLight(0xffd9a0,0.85,24);pl.position.set(0,5,-3);g.add(pl);
+  /* 地面收购圈 */
+  const ring=addMesh(g,new THREE.RingGeometry(4.6,5.3,40),
+    new THREE.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false}),0,0.12,0,false);
+  ring.rotation.x=-Math.PI/2;
+  drawPriceSign();
+  return g;
+}
 let fieldCart,farmCart;
 function placeCarts(){
   fieldCart=buildCart();
@@ -1748,6 +1952,8 @@ function placeCarts(){
   farmCart=buildCart();
   farmCart.position.set(-6,0,20);farmCart.rotation.y=0.5;
   farmGroup.add(farmCart);
+  buildSellStation(fieldGroup,FIELD_STATION.x,FIELD_STATION.z,fieldH(FIELD_STATION.x,FIELD_STATION.z),Math.PI);
+  buildSellStation(farmGroup,FARM_STATION.x,FARM_STATION.z,0,Math.PI);
 }
 
 
@@ -2277,11 +2483,13 @@ function celebrationFlash(){
   shakeAmp=Math.min(0.5,shakeAmp+0.22);
 }
 let shakeAmp=0;
-const aimRing=new THREE.Mesh(new THREE.RingGeometry(0.955,1,56),
-  new THREE.MeshBasicMaterial({color:0xfff6b0,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+const aimRing=new THREE.Mesh(new THREE.RingGeometry(0.92,1,56),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+aimRing.renderOrder=999;
 aimRing.rotation.x=-Math.PI/2;aimRing.visible=false;aimRing.frustumCulled=false;scene.add(aimRing);
 const aimDot=new THREE.Mesh(new THREE.CircleGeometry(0.16,20),
-  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65,depthWrite:false,blending:THREE.AdditiveBlending}));
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.8,depthWrite:false,depthTest:false}));
+aimDot.renderOrder=999;
 aimDot.rotation.x=-Math.PI/2;aimDot.visible=false;aimDot.frustumCulled=false;scene.add(aimDot);
 const splashRings=[];
 for(let i=0;i<10;i++){
@@ -2342,15 +2550,23 @@ function updateSplash(dt){
 const RARITY=[0x9aa7b5,0x4ade80,0x4ade80,0x38bdf8,0x38bdf8,0xa855f7,0xa855f7,0xf97316,0xf97316,0xe879f9,0xe879f9,0xffd23f];
 let gunGroup=null,gunTier=-1,gunTankWater=null,gunCore=null,gunSpin=null,pickGroup=null,dashGroup=null,dashVehicle=-1;
 function gloveHand(parent,x,y,z,ry){
-  const glove=mat(0xf59e0b,0.62,0.08),sleeve=mat(0x3f6212,0.7,0.05);
-  const hand=sph(parent,0.088,glove,x,y,z);hand.scale.set(0.95,1.12,1.28);
+  const glove=mat(0x8a4f2c,0.68,0.02),glovePad=mat(0x63381e,0.76,0.02),sleeve=mat(0x3f6212,0.72,0.05);
+  const hand=sph(parent,0.085,glove,x,y,z);hand.scale.set(0.92,1.08,1.3);
   hand.rotation.y=ry||0;
-  for(let fi=0;fi<3;fi++){
-    const finger=cyl(parent,0.031,0.031,0.15,glove,x-0.085,y-0.045-fi*0.055,z+0.02,8);
-    finger.rotation.z=Math.PI/2.3;finger.rotation.y=0.35;
+  const knuckle=sph(parent,0.072,glovePad,x-0.045,y+0.045,z-0.055);knuckle.scale.set(1.05,0.72,1.15);
+  for(let fi=0;fi<4;fi++){ /* 四指弯曲握持，两段关节 */
+    const f1=cyl(parent,0.026-fi*0.002,0.029-fi*0.002,0.105,glove,x-0.082,y-0.028-fi*0.047,z-0.01,9);
+    f1.rotation.z=Math.PI/2.15;f1.rotation.y=0.32;
+    const f2=cyl(parent,0.021-fi*0.002,0.024-fi*0.002,0.085,glovePad,x-0.128,y-0.062-fi*0.047,z+0.028,9);
+    f2.rotation.z=Math.PI/1.55;f2.rotation.y=0.32;
+    sph(parent,0.027-fi*0.002,glove,x-0.112,y-0.045-fi*0.047,z+0.012).scale.set(1,0.9,1);
   }
-  const cuff=cyl(parent,0.088,0.1,0.22,sleeve,x+0.05,y-0.19,z+0.08,12);
+  const thumb=cyl(parent,0.03,0.034,0.13,glove,x+0.055,y-0.055,z-0.075,9);
+  thumb.rotation.set(0.7,0,0.85);
+  const cuff=cyl(parent,0.09,0.104,0.24,sleeve,x+0.05,y-0.2,z+0.085,14);
   cuff.rotation.x=0.5;
+  const cuffBand=addMesh(parent,new THREE.TorusGeometry(0.098,0.018,8,18),mat(0xf59e0b,0.55,0.15),x+0.035,y-0.135,z+0.045);
+  cuffBand.rotation.x=Math.PI/2+0.5;
   return hand;
 }
 function buildGun(tier){
@@ -2370,7 +2586,7 @@ function buildGun(tier){
     const dirt=sph(gunGroup,0.11,mat(0x6b4a2a,0.95),0,-0.02,-0.1);dirt.scale.y=0.75;
   }else if(tier===1){ /* 园艺剪刀 */
     for(const s of[-1,1]){
-      const blade=box(gunGroup,0.028,0.085,0.66,steel,s*0.045,0.02,-0.36);
+      const blade=box(gunGroup,0.02,0.072,0.66,steel,s*0.04,0.02,-0.36);
       blade.rotation.y=s*0.13;
       const edgeStrip=box(gunGroup,0.03,0.02,0.6,mat(0xf2f8ff,0.12,0.95),s*0.045,-0.028,-0.36);
       edgeStrip.rotation.y=s*0.13;
@@ -2381,6 +2597,8 @@ function buildGun(tier){
       const handle=addMesh(gunGroup,new THREE.TorusGeometry(0.11,0.032,8,20),mat(0xdc2626,0.5,0.2),
         s*0.13,-0.06,0.22);
       handle.rotation.y=Math.PI/2.4;handle.rotation.z=s*0.4;
+      const liner=addMesh(gunGroup,new THREE.TorusGeometry(0.088,0.016,8,20),mat(0x7f1d1d,0.72,0.05),s*0.13,-0.06,0.22);
+      liner.rotation.y=Math.PI/2.4;liner.rotation.z=s*0.4;
       const shank=box(gunGroup,0.04,0.06,0.34,steel,s*0.07,-0.02,0.02);shank.rotation.y=-s*0.24;
     }
     cyl(gunGroup,0.052,0.052,0.1,mat(0xf5b301,0.3,0.8),0,0.02,-0.05,14).rotation.z=Math.PI/2;
@@ -2649,7 +2867,7 @@ function drawViewmodel(t,isMowing){
   }
   if(gunGroup.userData.halo)gunGroup.userData.halo.rotation.z=t*1.8;
   if(pickGroup.visible){
-    const swing=(mowing?Math.sin(t*7.5)*0.3:0)+(tapSwing>0?Math.sin((1-tapSwing)*Math.PI)*0.9:0);
+    const swing=(tapSwing>0?Math.sin((1-tapSwing)*Math.PI)*0.9:0);
     pickGroup.rotation.set(0.1-swing,-0.45,-0.15-swing*0.4);
     pickGroup.position.y=-0.5+bobY;
   }
@@ -2662,19 +2880,7 @@ function drawViewmodel(t,isMowing){
 let lastFrac=-1,lastFrameT=0,lastRegion=-1;
 const cTmp1=new THREE.Color(),cTmp2=new THREE.Color(),cTmp3=new THREE.Color();
 function lerpHex(a,b,t,out){return out.setHex(a).lerp(cTmp3.setHex(b),t)}
-function updateTiles(dt){
-  refreshClearTex(false);
-  const arr=patchArr(state.plot);
-  let changed=false;
-  for(let i=0;i<GRID*GRID;i++){
-    const target=arr[i];
-    tileDisp.arr[i]+=(target-tileDisp.arr[i])*Math.min(1,dt*7);
-    if(Math.abs(target-tileDisp.arr[i])<0.05)tileDisp.arr[i]=target;
-    if(Math.abs(target-tileDisp.arr[i])>0.01)changed=true;
-  }
-  if(changed)clearTexDirty=true;
-  refreshClearTex(false);
-}
+function updateTiles(dt){refreshClearTex(false)}
 function updateCommon(t,dt){
   for(const b of anim.blinkers){
     const k=0.35+0.65*Math.pow(0.5+0.5*Math.sin(t*3.4+b.phase),2);
@@ -2692,7 +2898,10 @@ function updateCommon(t,dt){
   for(const w of anim.windmills)w.obj.rotation.z+=dt*w.speed;
   for(const c of anim.clouds){
     c.obj.position.x+=c.speed*dt;
-    if(c.obj.position.x>560)c.obj.position.x=-560;
+    if(c.obj.position.x-player.x>560)c.obj.position.x-=1120;
+    if(c.obj.position.x-player.x<-560)c.obj.position.x+=1120;
+    if(c.obj.position.z-player.z>560)c.obj.position.z-=1120;
+    if(c.obj.position.z-player.z<-560)c.obj.position.z+=1120;
   }
 }
 function updateAutomation(t,dt,onField){
@@ -2703,7 +2912,7 @@ function updateAutomation(t,dt,onField){
     rb.group.visible=onField&&i<robotN;
     if(!rb.group.visible)return;
     const a=t*0.24+rb.phase;
-    const x=Math.cos(a)*rb.r,z=Math.sin(a)*rb.r*0.82;
+    const x=player.x+Math.cos(a)*rb.r,z=player.z+Math.sin(a)*rb.r*0.82;
     rb.group.position.set(x,fieldH(x,z)+0.06,z);
     rb.group.rotation.y=-a+Math.PI/2+Math.sin(t*0.8+i)*0.2;
     rb.disc.rotation.y=t*30+i;
@@ -2715,7 +2924,7 @@ function updateAutomation(t,dt,onField){
     dr.group.visible=onField&&i<droneN;
     if(!dr.group.visible)return;
     const a=t*0.3+dr.phase,r=15+(i%3)*6;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const x=player.x+Math.cos(a)*r,z=player.z+Math.sin(a)*r;
     dr.group.position.set(x,fieldH(x,z)+8.6+Math.sin(t*1.7+i*2)*1.1,z);
     dr.group.rotation.y=-a;
     dr.group.rotation.z=0.16;
@@ -2727,10 +2936,11 @@ function updateAutomation(t,dt,onField){
   anim.fans.forEach(function(fn,i){
     fn.group.visible=onField&&i<fanN;
     if(!fn.group.visible)return;
+    fn.group.position.set(player.x+fn.x*0.55,fieldH(player.x+fn.x*0.55,player.z+fn.z*0.55),player.z+fn.z*0.55);
     fn.head.rotation.y=Math.sin(t*0.5+fn.phase)*0.55;
     fn.blades.rotation.z-=dt*(autoDps()>0?16:3);
     if(autoDps()>0&&Math.random()<dt*16)
-      spawnParticle(fn.x+(Math.random()-0.5)*4,fieldH(fn.x,fn.z)+6.4,fn.z-3,
+      spawnParticle(fn.group.position.x+(Math.random()-0.5)*4,fn.group.position.y+6.4,fn.group.position.z-3,
         (Math.random()-0.5)*4,0.6,-11-Math.random()*6,1.15,
         GRASS_BITS[i%GRASS_BITS.length],2.6,2.4);
   });
@@ -2738,7 +2948,7 @@ function updateAutomation(t,dt,onField){
     autoGroups.blimp.visible=onField&&state.auto.tanker>0;
     if(autoGroups.blimp.visible){
       const a=t*0.055;
-      autoGroups.blimp.position.set(Math.cos(a)*105,52+Math.sin(t*0.45)*3.4,Math.sin(a)*105);
+      autoGroups.blimp.position.set(player.x+Math.cos(a)*105,52+Math.sin(t*0.45)*3.4,player.z+Math.sin(a)*105);
       autoGroups.blimp.rotation.y=-a;
       if(Math.random()<dt*24)
         spawnParticle(autoGroups.blimp.position.x+(Math.random()-0.5)*12,46,
@@ -2787,8 +2997,10 @@ function updateCamera(t,dt){
 function drawFieldScene(t){
   const dt=Math.min(0.05,Math.max(0.001,t-lastFrameT));lastFrameT=t;
   fieldGroup.visible=true;farmGroup.visible=false;scene.fog=fieldFog;
-  const regionIdx=regionOf(state.plot);
-  if(regionIdx!==lastRegion){lastRegion=regionIdx;buildRegionDecor()}
+  const regionIdx=biomeAt(player.x,player.z);
+  if(regionIdx!==lastRegion||Math.hypot(player.x-decorCenter.x,player.z-decorCenter.z)>85){
+    lastRegion=regionIdx;buildRegionDecor()}
+  if(Math.hypot(player.x-grassCenter.x,player.z-grassCenter.z)>44)buildGrass();
   const frac=meadowFrac();
   hemi.intensity=0.95-frac*0.12;
   sunLight.intensity=1.85-frac*0.3;
@@ -2796,7 +3008,7 @@ function drawFieldScene(t){
   sunLight.target.position.set(player.x,0,player.z);
   grassUniforms.uTime.value=t;
   grassUniforms.uPlayer.value.set(player.x,0,player.z);
-  if(!mowing)grassUniforms.uMow.value.w=0;
+  if(tapSwing<=0)grassUniforms.uMow.value.w=0;
   updateTiles(dt);
   updateCommon(t,dt);
   updateAutomation(t,dt,true);
@@ -2804,7 +3016,7 @@ function drawFieldScene(t){
   /* 鸟群 */
   for(const b of anim.birds){
     const a=t*b.speed+b.phase;
-    b.obj.position.set(Math.cos(a)*b.r,b.h+Math.sin(t*0.9+b.phase)*2.4,Math.sin(a)*b.r-30);
+    b.obj.position.set(player.x+Math.cos(a)*b.r,b.h+Math.sin(t*0.9+b.phase)*2.4,player.z+Math.sin(a)*b.r-30);
     b.obj.rotation.y=-a;
     const flap=Math.sin(t*9+b.phase*7)*0.65;
     b.wl.rotation.z=flap;b.wr.rotation.z=-flap;
@@ -2812,8 +3024,8 @@ function drawFieldScene(t){
   }
   /* 蝴蝶 */
   for(const bf of anim.butterflies){
-    const x=bf.cx+Math.sin(t*0.42+bf.phase)*7;
-    const z=bf.cz+Math.cos(t*0.36+bf.phase*1.3)*7;
+    const x=player.x+bf.cx*0.4+Math.sin(t*0.42+bf.phase)*7;
+    const z=player.z+bf.cz*0.4+Math.cos(t*0.36+bf.phase*1.3)*7;
     bf.obj.position.set(x,fieldH(x,z)+1.5+Math.sin(t*2.6+bf.phase)*0.55,z);
     bf.obj.rotation.y=Math.sin(t*0.42+bf.phase)*1.4;
     const flap=Math.sin(t*17+bf.phase*9)*0.95;
@@ -2844,10 +3056,10 @@ function drawFieldScene(t){
   aimRing.visible=showAim;aimDot.visible=showAim;
   if(showAim&&typeof aimGroundPoint==="function"){
     const ap=aimGroundPoint();
-    const rr=mowRadius()*0.85*(1+Math.sin(t*4)*0.02);
+    const rr=mowRadius()*(1+Math.sin(t*4)*0.02);
     aimRing.position.set(ap.x,groundY(ap.x,ap.z)+0.24,ap.z);aimRing.scale.set(rr,rr,1);
-    aimRing.material.opacity=(typeof mowing!=="undefined"&&mowing)?0.55:0.28;
-    aimDot.position.set(ap.x,groundY(ap.x,ap.z)+0.25,ap.z);
+    aimRing.material.opacity=tapSwing>0.4?0.9:0.55;
+    aimDot.position.set(ap.x,groundY(ap.x,ap.z)+0.25,ap.z);aimDot.scale.setScalar(Math.max(0.35,Math.min(2.2,rr*0.14)));
   }
   updateCamera(t,dt);
 }
@@ -2907,7 +3119,7 @@ function drawFarmScene(t){
     farmSparkle.geometry.attributes.position.needsUpdate=true;
   }
   for(const n of anim.hayNodes){
-    const near=mowing&&Math.hypot(player.x-n.x,player.z-n.z)<7.5;
+    const near=tapSwing>0.3&&Math.hypot(player.x-n.x,player.z-n.z)<7.5;
     n.group.position.x=n.x+(near?(Math.random()-0.5)*0.14:0);
     n.group.position.z=n.z+(near?(Math.random()-0.5)*0.14:0);
     const s=1+Math.sin(t*2.3+n.phase)*0.03;
@@ -3006,8 +3218,8 @@ function refreshTitle(){
   const sf=meadowFrac();
   document.getElementById("titleprog").textContent=
     state.totalCoins>0||state.stats.plots>0
-      ?"地球草原已清理 "+(sf/10000).toFixed(7)+"% · 已完成 "+state.stats.plots+" 个地块 · "+TOOLS[state.tool].name+" · "+fmt(state.coins)+" 金币"
-      :"全新班次 · 你只有一双手 · 60 个地块等你割秃";
+      ?"地球草原已清理 "+(sf*100).toFixed(7)+"% · "+fmt(clearedArea())+" ㎡ · "+TOOLS[state.tool].name+" · "+fmt(state.coins)+" 金币"+" · 🌅 "+ERAS[eraIndex()].name
+      :"一颗草原地球 · 你只有一双手和一个小背包 · 227 万㎡等你割秃";
   document.getElementById("startbtn").textContent=state.totalCoins>0?"继续割草":"开始割草";
   document.getElementById("titlesound").textContent=state.sound?"音效：开":"音效：关";
   document.getElementById("titlequality").textContent="画质："+qualityLabel();
@@ -3019,7 +3231,7 @@ document.getElementById("startbtn").addEventListener("click",function(){
   document.getElementById("title").style.display="none";
   placeAtSpawn();updateHUD();
   if(state.totalCoins===0&&state.stats.playTime<5)
-    setTimeout(function(){toast("🌱 你只有一双手。连点屏幕或右下角按钮割草，点得越快连击越高！<br>赚到 60 金币就能买第一把剪刀。",5600)},500);
+    setTimeout(function(){toast("🌱 你只有一双手和一个 "+fmt(bagCap())+" 捆的小背包。<br>连点割草装满背包，满了跟随箭头回收购站卖钱，卖一包就能买剪刀！",6200)},500);
 });
 document.getElementById("titlesound").addEventListener("click",function(){
   state.sound=!state.sound;if(!state.sound)mowSound(false);refreshTitle();save();
@@ -3029,12 +3241,15 @@ document.getElementById("titlequality").addEventListener("click",function(){
 });
 document.getElementById("titlehelp").addEventListener("click",function(){
   openInfo("玩法说明",
-    "你住在农场小屋，乘拖拉机去<b>草原地块</b>，第一人称割草把长草地块割成整齐草坪。<br><br>"+
-    "🌿 <b>割草赚钱</b>：割过的草永久变矮，清完整个地块有奖金，金币买更夸张的工具。<br>"+
+    "你住在农场小屋，走出农场就是<b>一整颗草原地球</b>（半径 850 米），没有关卡，往任何方向走都能割。<br><br>"+
+    "🌿 <b>连点割草</b>：一直点屏幕或右下角按钮，每点一下割一圈，按住不放不会自动割。工具越高级，范围越大，从徒手一小撮到纳米蜂群扫平大半块地。<br>"+
+    "🎒 <b>背包卖草</b>：割下的草装进背包，满了回大本营收购站（皮卡+价格牌）卖钱。背包从 6 捆慢慢扩到 16 万捆，后期有收购无人机自动卖。<br>"+
+    "🔬 <b>科技解锁</b>：清理面积达到里程碑，解锁新时代工具和商店分区，草价还会上涨。花海/竹林/雪原/云端的草更值钱。<br>"+
+    "🌅 <b>科技纪元</b>：清理面积达标就进入下一个纪元，解锁新科技，草价上涨——金币、背包、进度全部保留，永不重置。<br>"+
     "🔋 <b>补给循环</b>：工具没电回补给车边充，补给车没货就回农场；农场靠打包干草捆供货。<br>"+
     "❤️ <b>体力条</b>：在草原干活太久会累晕，回补给车边休息，升级防晒草帽干更久。<br>"+
     "🏭 <b>自动化</b>：打包机、传送带、风力吹草机、机器人、无人机、飞艇、蜂群，越玩越离谱。<br>"+
-    "👑 <b>目标</b>：60 个地块、5 个生态区域，全部割完就是草原之王，然后开启新班次+。",
+    "👑 <b>目标</b>：清理整颗星球。东边花海、北边竹林、西边雪原、南边云端高地，走过去就到。看小地图上你留下的痕迹慢慢长大。",
     [{label:"知道了，开始割！",fn:null}]);
 });
 
@@ -3086,17 +3301,17 @@ function showCombo(){
   }else el.style.opacity=0;
 }
 function grassRemainingAt(cx,cz,radius){
-  const cell=PLOT_SIZE/GRID,half=PLOT_SIZE/2,arr=patchArr(state.plot);
   let sum=0,wsum=0;
-  const gx0=Math.max(0,Math.floor((cx-radius+half)/cell)),gx1=Math.min(GRID-1,Math.floor((cx+radius+half)/cell));
-  const gz0=Math.max(0,Math.floor((cz-radius+half)/cell)),gz1=Math.min(GRID-1,Math.floor((cz+radius+half)/cell));
-  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){
-    const px=-half+(gx+0.5)*cell,pz=-half+(gz+0.5)*cell;
-    const d=Math.hypot(px-cx,pz-cz);if(d>radius+cell*0.5)continue;
-    const w=Math.max(0.15,1-d/(radius+cell*0.5));
-    sum+=(100-arr[gz*GRID+gx])*w;wsum+=w;
+  const ix0=Math.floor((cx-radius)/CELL),ix1=Math.floor((cx+radius)/CELL);
+  const iz0=Math.floor((cz-radius)/CELL),iz1=Math.floor((cz+radius)/CELL);
+  for(let iz=iz0;iz<=iz1;iz++)for(let ix=ix0;ix<=ix1;ix++){
+    const px=(ix+0.5)*CELL,pz=(iz+0.5)*CELL;
+    if(Math.hypot(px,pz)>WORLD_R)continue;
+    const d=Math.hypot(px-cx,pz-cz);if(d>radius+CELL*0.5)continue;
+    const w=Math.max(0.15,1-d/(radius+CELL*0.5));
+    sum+=(100-cellProg(ix,iz))*w;wsum+=w;
   }
-  return wsum?sum/wsum:0; /* 0=割光 100=满草 */
+  return wsum?sum/wsum:0;
 }
 function tapMow(){
   if(window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex")return;
@@ -3126,6 +3341,10 @@ function tapMow(){
     }
     return;
   }
+  if(bagFull()){
+    if(now-alarmT>1600){toast("🎒 背包满了（"+fmt(bagCap())+" 捆）！<br>跟随箭头回大本营收购站卖草 💰",2600);alarmT=now}
+    SFX.deny();return;
+  }
   if(state.energy<=0){
     if(now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
     SFX.deny();return;
@@ -3141,18 +3360,18 @@ function tapMow(){
     if(now-emptyHintT>2600){toast("🌿 这里已经割光了，往有草的地方走几步再连点",2200);emptyHintT=now}
     return;
   }
-  combo=Math.min(99,Math.floor(combo)+1);comboTimer=2.2;comboDecayAcc=0;showCombo();
+  combo=Math.min(99,Math.floor(combo)+1);comboTimer=2.2+state.attr.cool*0.06;comboDecayAcc=0;showCombo();
   if(navigator.vibrate)try{navigator.vibrate(combo>=20?18:9)}catch(e){}
   noiseBurst(0.07,0.1,2400+Math.min(combo,40)*40);
   beep(520+Math.min(combo,40)*16,(520+Math.min(combo,40)*16)*1.5,0.07,"triangle",0.045);
-  const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
+  const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22)*Math.pow(0.95,state.attr.cool);
   state.energy=Math.max(0,state.energy-flow*0.3);
   state.stats.mowTime+=0.3;
   const crit=Math.random()<Math.min(0.15,0.07+combo*0.0016);
-  const before=state.coins;
+  const before=state.bagValue;
   const hitHP=clearAt(aim.x,aim.z,radius,mowDps(),0.34*comboMul()*(crit?3:1),false);
   /* Unharvest 式扩散：清理向外蔓延一圈波纹 */
-  clearAt(aim.x,aim.z,radius*1.5,mowDps()*0.3,0.34*comboMul()*(crit?3:1),false);
+  clearAt(aim.x,aim.z,Math.min(radius*1.35,radius+3),mowDps()*0.22,0.34*comboMul()*(crit?3:1),false);
   if(hitHP<=0){combo=Math.max(0,combo-1);showCombo();return}
   mowFX(aim,crit?0.55:0.34,now/1000);
   shakeAmp=Math.min(0.42,shakeAmp+(crit?0.16:0.055));
@@ -3161,94 +3380,133 @@ function tapMow(){
     beep(980,1560,0.12,"triangle",0.09);
     if(navigator.vibrate)try{navigator.vibrate(32)}catch(e){}
   }
-  const gain=state.coins-before;
+  const gain=state.bagValue-before;
   tapFloatAcc+=Math.max(0,gain);
-  if(tapFloatAcc>=1){
-    floatNum("+"+fmt(tapFloatAcc)+" 金币",crit?"#ffd94d":"#fde68a",crit||combo>=20);
+  if(tapFloatAcc>=Math.max(2,grassPricePerUnitAt(aim.x,aim.z)*0.8)){
+    floatNum("🌿 +"+fmt(tapFloatAcc)+" 金币的草",crit?"#ffd94d":"#bef264",crit||combo>=20);
     tapFloatAcc=0;
   }
+  if(bagFull()&&now-alarmT>1600){toast("🎒 背包满了！跟随箭头回收购站卖草 💰",2600);alarmT=now;SFX.alarm()}
   floatAcc=0;
   if(combo%3===0||crit)updateHUD();
 }
 function clearAt(cx,cz,radius,dps,dt,fromAuto){
-  const cell=PLOT_SIZE/GRID,half=PLOT_SIZE/2,arr=patchArr(state.plot);
-  const hpPerCell=plotHP(state.plot)/(GRID*GRID);
-  let clearedHP=0,changed=false;
-  const gx0=Math.max(0,Math.floor((cx-radius+half)/cell)),gx1=Math.min(GRID-1,Math.floor((cx+radius+half)/cell));
-  const gz0=Math.max(0,Math.floor((cz-radius+half)/cell)),gz1=Math.min(GRID-1,Math.floor((cz+radius+half)/cell));
   let weights=[],wsum=0;
-  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){
-    const px=-half+(gx+0.5)*cell,pz=-half+(gz+0.5)*cell;
+  const ix0=Math.floor((cx-radius)/CELL),ix1=Math.floor((cx+radius)/CELL);
+  const iz0=Math.floor((cz-radius)/CELL),iz1=Math.floor((cz+radius)/CELL);
+  for(let iz=iz0;iz<=iz1;iz++)for(let ix=ix0;ix<=ix1;ix++){
+    const px=(ix+0.5)*CELL,pz=(iz+0.5)*CELL;
+    if(Math.hypot(px,pz)>WORLD_R)continue;
     const d=Math.hypot(px-cx,pz-cz);
-    if(d>radius+cell*0.5)continue;
-    const w=Math.max(0.15,1-d/(radius+cell*0.5));
-    weights.push({i:gz*GRID+gx,w});wsum+=w;
+    if(d>radius+CELL*0.5)continue;
+    const w=Math.max(0.15,1-d/(radius+CELL*0.5));
+    weights.push({ix:ix,iz:iz,px:px,pz:pz,w:w});wsum+=w;
   }
   if(!wsum)return 0;
-  for(const{ i,w}of weights){
-    if(arr[i]>=100)continue;
-    const dmg=dps*dt*(w/wsum);
-    const before=arr[i];
-    arr[i]=Math.min(100,arr[i]+dmg/hpPerCell*100);
-    clearedHP+=(arr[i]-before)/100*hpPerCell;
-    if(arr[i]!==before)changed=true;
+  let clearedHP=0;
+  for(const c of weights){
+    const key=cellKey(c.ix,c.iz),before=state.world.cells[key]||0;
+    if(before>=100)continue;
+    const hp=cellHPAt(c.px,c.pz);
+    const dmg=dps*dt*(c.w/wsum);
+    const after=Math.min(100,before+dmg/hp*100);
+    if(after===before)continue;
+    state.world.cells[key]=Math.round(after*100)/100;
+    const dHP=(after-before)/100*hp;
+    clearedHP+=dHP;
+    state.world.cleared+=(after-before)/100*CELL*CELL;
+    clearTexDirty=true;
   }
-  if(changed)setPatchArr(state.plot,arr);
   if(clearedHP>0){
-    const gain=clearedHP*coinPerHP(state.plot)*(fromAuto?0.85:1);
-    addCoins(gain,false);floatAcc+=gain;
+    /* 割下的草装进背包（满了装不下的就浪费，自动化也一样） */
+    let units=clearedHP*0.04;
+    const room=Math.max(0,bagCap()-state.bagUnits);
+    if(units>room)units=room;
+    if(units>0){
+      state.bagUnits+=units;
+      state.bagValue+=units*grassPricePerUnitAt(cx,cz)*(fromAuto?0.9:1);
+    }
     if(!fromAuto&&Math.random()<0.0016){
-      const bonus=Math.round(30*Math.pow(1.36,state.plot)*state.mul);
-      addCoins(bonus,false);
-      floatNum("🍀 金色草！+"+fmt(bonus)+" 金币","#ffd94d",true);
-      SFX.coin();
+      const bonusUnits=Math.min(Math.max(0,bagCap()-state.bagUnits),bagCap()*0.08+1);
+      if(bonusUnits>0){state.bagUnits+=bonusUnits;
+        state.bagValue+=bonusUnits*grassPricePerUnitAt(cx,cz)*3;
+        floatNum("🍀 金色草！+"+fmt(bonusUnits)+" 捆金草","#ffd94d",true);SFX.coin();}
     }
-    if(floatAcc>Math.max(3,plotBonus(state.plot)*0.008)){
-      floatNum("+"+fmt(floatAcc)+" 金币");floatAcc=0;
-      if(performance.now()-coinSfxT>420){SFX.coin();coinSfxT=performance.now()}
-    }
+    checkMilestones();
   }
-  checkPlotDone();
   return clearedHP;
 }
-function checkPlotDone(){
-  const i=state.plot;
-  if(state.plotsDone.includes(i))return;
-  if(plotFrac(i)>=0.999){
-    state.plotsDone.push(i);state.stats.plots++;
-    const bonus=plotBonus(i);addCoins(bonus,false);
-    SFX.milestone();celebrationFlash();
-    toast("🎉 地块 "+(i+1)+" 清理完成！奖金 +"+fmt(bonus)+" 金币<br>草原已清理 "+(meadowFrac()*100).toFixed(1)+"%",4200);
-    floatNum("地块完成 +"+fmt(bonus)+" 金币","#a3e635",true);
-    for(let k=0;k<80;k++)
-      spawnParticle(player.x+(Math.random()-0.5)*24,groundY(player.x,player.z)+5+Math.random()*8,player.z+(Math.random()-0.5)*24,
-        (Math.random()-0.5)*4,-1-Math.random()*3,(Math.random()-0.5)*4,1.7,
-        ["#a3e635","#fde68a","#f9a8d4","#fff"][k%4],3.4,2.2);
-    if(state.plotsDone.length>=PLOT_COUNT){
-      setTimeout(showVictory,900);
-    }else{
-      const next=i+1;
-      if(regionOf(next)!==regionOf(i)&&!state.regions[regionOf(next)])
-        toast("🗺️ 下一地块在「"+REGIONS[regionOf(next)].name+"」，去工具商店解锁新区域！",5200);
+let lastMilestone=0;
+function checkMilestones(){
+  const area=clearedArea();
+  for(const m of MILESTONES){
+    if(area>=m&&!state.mileSeen[m]){
+      state.mileSeen[m]=true;
+      const bonus=Math.round(60*Math.pow(1+m/120,1.55));
+      addCoins(bonus,false);SFX.milestone();celebrationFlash();drawPriceSign();
+      floatNum("🏁 清理 "+fmt(m)+" ㎡！奖金 +"+fmt(bonus),"#a3e635",true);
+      toast("🏁 里程碑：已清理 "+fmt(m)+" ㎡（"+(globalFrac()*100).toFixed(4)+"%）<br>奖金 +"+fmt(bonus)+" 金币 · 草价上涨到 "+fmtPrice(grassPricePerUnitAt(0,0))+" 金币/捆 📈",4600);
     }
-    save();
   }
+  for(const id in SECTION_UNLOCK){
+    if(area>=SECTION_UNLOCK[id]&&!state.techSeen["sec_"+id]){
+      state.techSeen["sec_"+id]=true;SFX.milestone();
+      const names={suit:"装备",vehicles:"载具",auto:"自动化",logistics:"物流科技"};
+      toast("🔬 商店新分区解锁：「"+names[id]+"」",4200);
+    }
+  }
+  /* 科技层级解锁 */
+  for(let i=1;i<TOOLS.length;i++){
+    if(area>=TOOLS[i].unlock&&!state.techSeen["tool"+i]){
+      state.techSeen["tool"+i]=true;SFX.milestone();celebrationFlash();
+      toast("🔬 新科技解锁："+TECH_ERAS[i]+"！<br>商店上架「"+TOOLS[i].name+"」（半径 "+TOOLS[i].radius+" 米）",4800);
+    }
+  }
+  const era=eraIndex();
+  if(era>(state.eraSeen||0)){
+    state.eraSeen=era;SFX.milestone();celebrationFlash();drawPriceSign();
+    document.body.dataset.era=era;
+    setTimeout(()=>openInfo("🌅 进入新纪元："+ERAS[era].name,
+      ERAS[era].desc+"<br><br>🔬 <b>解锁：</b>"+ERAS[era].unlock+"<br>📈 草价永久 +8%（纪元加成 x"+eraMul().toFixed(2)+"）<br>"+
+      "💰 金币、🎒 背包、🌍 已清理 "+fmt(clearedArea())+" ㎡ 全部保留，继续往前割！",
+      [{label:"🚀 进入"+ERAS[era].name,fn:null}]),600);
+  }
+  if(globalFrac()>=0.999&&lastMilestone<100){lastMilestone=100;setTimeout(showVictory,900)}
 }
+/* 卖草：收购站结算背包 */
+let sellFloatAcc=0,sellSfxT=0;
+function sellGrass(units){
+  if(state.bagUnits<=0||units<=0)return 0;
+  const u=Math.min(units,state.bagUnits);
+  const frac=u/state.bagUnits;
+  const gain=state.bagValue*frac;
+  state.bagUnits-=u;state.bagValue-=gain;
+  if(state.bagUnits<1e-6){state.bagUnits=0;state.bagValue=0}
+  addCoins(gain,false);
+  state.stats.soldUnits+=u;state.stats.soldCoins+=gain;
+  sellFloatAcc+=gain;
+  if(sellFloatAcc>=Math.max(3,grassPricePerUnitAt(0,0))){
+    floatNum("💰 +"+fmt(sellFloatAcc)+" 金币","#fde68a",sellFloatAcc>grassPricePerUnitAt(0,0)*8);
+    sellFloatAcc=0;
+  }
+  if(performance.now()-sellSfxT>380){SFX.coin();sellSfxT=performance.now()}
+  return gain;
+}
+/* 无重置重生：科技纪元只推进不回退，赚钱进度永不清空 */
+function checkPlotDone(){checkMilestones()}
 function showVictory(){
   openInfo("👑 草原之王！",
-    "你把整片大陆的草都割成了整齐草坪。老板发来贺电，并立刻承包了下一片更茂盛的草原。<br>"+
-    "本轮用时 "+fmtTime(state.stats.playTime)+"，累计赚取 "+fmt(state.totalCoins)+" 金币。<br>"+
-    "开启「新班次+」：保留全部工具、装备、载具和自动化，草重新长满且更茂盛，报酬同步提高。也可以挑战巨型草原（草量 x5，报酬 x6）。",
-    [{label:"🔁 新班次+（更茂盛的草原）",fn:()=>prestige(false)},
-     {label:"🌿 巨型草原模式",fn:()=>prestige(true)},
-     {label:"先逛逛",fn:null}]);
+    "你把整颗草原地球的草都割成了整齐草坪。老板发来贺电，并立刻承包了下一颗更茂盛的星球。<br>"+
+    "累计赚取 "+fmt(state.totalCoins)+" 金币，卖出 "+fmt(state.stats.soldUnits)+" 捆草。<br>"+
+    "整颗星球已经是你的草坪了。世界一望无际，继续逛、继续割，或者去帮邻居星球也修剪一下。",
+    [{label:"🌍 继续游玩",fn:null}]);
 }
 function prestige(giant){
   state.shift++;state.giant=giant;
   state.mul=(1+(state.shift-1)*0.85)*(giant?5:1);
-  state.plotsDone=[];state.patches={};state.plot=0;
+  state.plotsDone=[];state.patches={};state.plot=0;state.world={cells:{},cleared:0,credit:0};lastMilestone=0;clearTexDirty=true;
   state.coins=Math.max(state.coins,500*state.shift);
-  state.loc="field";fatigue=0;tileDisp.plot=-1;lastRegion=-1;placeAtSpawn();
+  state.loc="field";fatigue=0;clearTexDirty=true;lastRegion=-1;placeAtSpawn();
   toast("🔁 第 "+state.shift+" 班次开始！草量 x"+state.mul.toFixed(1),4200);
   SFX.milestone();save();updateHUD();
 }
@@ -3260,7 +3518,7 @@ function travel(toLoc){
   const veil=$("veil");
   $("veilbig").textContent=toLoc==="field"?"🚜 出发去草原…":"🏡 回农场小屋…";
   $("veilsub").innerHTML=toLoc==="field"
-    ?"目标：地块 "+(state.plot+1)+"（"+REGIONS[regionOf(state.plot)].name+"）<br>补给车库存 "+fmt(state.cart)+"，累了就回车边休息充能"
+    ?"目标：清理这颗草原地球，已清理 "+fmt(clearedArea())+" ㎡<br>补给车库存 "+fmt(state.cart)+"，累了就回车边休息充能"
     :"回农场打包干草、升级装备<br>仓库库存 "+fmt(state.warehouse);
   veil.style.display="flex";window.__travelStart=performance.now();SFX.travel();mowSound(false);mowing=false;
   setTimeout(()=>{
@@ -3283,16 +3541,18 @@ const ACHS=[
  {id:"tool3",name:"像样装备",desc:"买到电动打草机",test:()=>state.tool>=3},
  {id:"tool7",name:"空中修剪队",desc:"买到无人机编队",test:()=>state.tool>=7},
  {id:"tool11",name:"终极武器",desc:"买到纳米蜂群",test:()=>state.tool>=11},
- {id:"plot1",name:"第一块草坪",desc:"清理完成 1 个地块",test:()=>state.stats.plots>=1},
- {id:"plot12",name:"草原征服者",desc:"完成 12 个地块",test:()=>state.stats.plots>=12},
- {id:"half",name:"半片大陆",desc:"草原清理 50%",test:()=>meadowFrac()>=0.5},
- {id:"all",name:"草原之王",desc:"割完整片大陆",test:()=>state.plotsDone.length>=60},
+ {id:"plot1",name:"第一百平方米",desc:"清理 100 ㎡ 草原",test:()=>clearedArea()>=100},
+ {id:"plot12",name:"草原征服者",desc:"清理 10,000 ㎡ 草原",test:()=>clearedArea()>=10000},
+ {id:"half",name:"半颗星球",desc:"地球清理 50%",test:()=>meadowFrac()>=0.5},
+ {id:"all",name:"草原之王",desc:"割完整颗草原地球",test:()=>meadowFrac()>=0.999},
  {id:"bale50",name:"打包工人",desc:"累计打包 50 捆干草",test:()=>state.stats.bales>=50},
  {id:"auto",name:"自动化农场",desc:"任意自动化升到 5 级",test:()=>Object.values(state.auto).some(v=>v>=5)},
  {id:"veh",name:"草原飙车族",desc:"买到任意载具",test:()=>state.ownedVehicles.some((v,i)=>i>0&&v)},
  {id:"rich",name:"百万富翁",desc:"累计赚取 1M 金币",test:()=>state.totalCoins>=1e6},
  {id:"faint",name:"累晕了",desc:"在草原上累晕一次",test:()=>state.stats.faints>=1},
- {id:"shift2",name:"老员工",desc:"开启新班次+",test:()=>state.shift>=2}
+ {id:"shift2",name:"纪元推进者",desc:"进入机器人时代",test:()=>eraIndex()>=3},
+ {id:"sell1",name:"第一桶金",desc:"在收购站卖出第一背包草",test:()=>state.stats.soldCoins>0},
+ {id:"bag10",name:"大背包",desc:"背包容量达到 100 捆",test:()=>bagCap()>=100}
 ];
 function checkAch(){
   for(const a of ACHS)if(!state.ach[a.id]&&a.test()){
@@ -3302,26 +3562,26 @@ function checkAch(){
 
 /* ================= 商店 / 面板 ================= */
 let shopTab="tools";
-const TABS=[["tools","工具"],["suit","装备"],["vehicles","载具"],["auto","自动化"],["regions","区域"],["more","成就/设置"]];
-const TAB_ICONS={tools:"mower",suit:"hat",vehicles:"tractor",auto:"robot",regions:"flag",more:"trophy"};
+const TABS=[["tools","工具"],["bag","背包"],["attr","属性"],["suit","装备"],["vehicles","载具"],["auto","自动化"],["era","纪元"],["more","成就"]];
+const TAB_ICONS={tools:"mower",bag:"bale",attr:"blade",suit:"hat",vehicles:"tractor",auto:"robot",era:"sparkle",regions:"flag",more:"trophy"};
 function openShop(){
   audio();$("shopmodal").style.display="flex";renderShop();
 }
 function closeShop(){$("shopmodal").style.display="none";save();updateHUD()}
 function renderShop(){
   $("shopcoins").textContent="余额 "+fmt(state.coins)+" 金币";
-  $("shopsub").innerHTML="当前清理 "+fmt(mowDps())+"/秒 · 自动清理 "+fmt(autoDps())+"/秒 · 能量 "+fmt(tankCap())+" · 草原已清理 "+(meadowFrac()*100).toFixed(2)+"%";
+  $("shopsub").innerHTML="🎒 背包 "+fmt(state.bagUnits)+"/"+fmt(bagCap())+" 捆（值 "+fmt(state.bagValue)+" 金币）· 草价 "+fmtPrice(grassPricePerUnitAt(0,0))+" 金币/捆 · 已清理 "+fmt(clearedArea())+" ㎡（"+(meadowFrac()*100).toFixed(4)+"%）"+" · 🌅 "+ERAS[eraIndex()].name;
   const tabs=$("shoptabs");tabs.innerHTML="";
   for(const[id,label]of TABS){
     const b=document.createElement("button");b.className="tab"+(shopTab===id?" on":"");
-    b.innerHTML=iconHtml({mower:"推式割草机",hat:"防晒草帽",tractor:"草原拖拉机",robot:"割草机器人",flag:"青青草原",trophy:"成就"}[TAB_ICONS[id]])+label;
+    b.innerHTML=iconHtml({mower:"推式割草机",bale:"打包",blade:"刀片",hat:"防晒草帽",tractor:"草原拖拉机",robot:"割草机器人",sparkle:"画质",flag:"青青草原",trophy:"成就"}[TAB_ICONS[id]])+label;
     b.onclick=()=>{shopTab=id;renderShop()};tabs.appendChild(b);
   }
   const box=$("shopitems");box.innerHTML="";
-  const addItem=(name,desc,lvlText,btnText,disabled,owned,onBuy)=>{
-    const d=document.createElement("div");d.className="item";
+  const addItem=(name,desc,lvlText,btnText,disabled,owned,onBuy,locked)=>{
+    const d=document.createElement("div");d.className="item"+(locked?" locked":"");
     const ti=TOOLS.findIndex(t=>t.name===name);
-    const catCols={tools:"#65a30d",suit:"#a78bfa",vehicles:"#f97316",auto:"#22c55e",regions:"#e879f9",more:"#f59e0b"};
+    const catCols={tools:"#65a30d",bag:"#d97706",attr:"#38bdf8",suit:"#a78bfa",vehicles:"#f97316",auto:"#22c55e",era:"#e879f9",more:"#f59e0b"};
     let rareHtml="";
     if(ti>=0){const rc="#"+RARITY[ti].toString(16).padStart(6,"0");
       const rn=["普通","优秀","优秀","稀有","稀有","史诗","史诗","传说","传说","神话","神话","至尊"][ti];
@@ -3332,20 +3592,62 @@ function renderShop(){
     d.innerHTML='<div class="icon" style="background:linear-gradient(150deg,'+iconBg+'dd,rgba(38,66,10,.85))">'+iconHtml(name)+'</div><div class="info"><div class="name">'+name+rareHtml+
       (lvlText?' <span class="lvl">'+lvlText+'</span>':'')+'</div><div class="desc">'+desc+'</div></div>';
     const b=document.createElement("button");b.className="buy"+(owned?" owned":"");
-    b.innerHTML=btnText;b.disabled=!!disabled;
+    b.innerHTML=btnText;b.disabled=!!disabled;if(!btnText)b.style.display="none";
     b.onclick=()=>{audio();onBuy()};
     d.appendChild(b);box.appendChild(d);
   };
   if(shopTab==="tools"){
     TOOLS.forEach((t,i)=>{
-      const owned=i<=state.tool,next=i===state.tool+1;
-      addItem(t.name,t.desc+"<br>清理 "+fmt(t.dps)+"/秒 · 范围 "+t.radius+" · 耗能 "+t.flow+"/秒",
-        i===state.tool?"使用中":owned?"已拥有":"",
-        owned?(i===state.tool?"使用中":"已拥有"):next?fmt(t.cost)+" 金币":"先买上一档",
-        !next||state.coins<t.cost,owned,
-        ()=>{if(state.coins>=t.cost){state.coins-=t.cost;state.tool=i;SFX.buy();toast("🌿 新工具："+t.name+"！",3000);renderShop();updateHUD()}else SFX.deny()});
+      const owned=i<=state.tool,next=i===state.tool+1,locked=!toolUnlocked(i);
+      addItem(t.name,t.desc+"<br>🎯 范围半径 <b>"+t.radius+" 米</b>（一圈约 "+fmt(Math.PI*t.radius*t.radius)+"㎡"+(i>0?"，是上一档的 "+(t.radius/TOOLS[i-1].radius).toFixed(1)+" 倍":"")+"）<br>每点清理约 "+fmt(t.dps*0.34*Math.pow(1.04,state.attr.power))+" · 草价品质 x"+t.yield+" · 耗能 "+t.flow+"/点"+(locked?"<br>🔒 "+TECH_ERAS[i]+"：清理 "+fmt(t.unlock)+" ㎡ 解锁（还差 "+fmt(t.unlock-clearedArea())+" ㎡）":""),
+        i===state.tool?"使用中":owned?"已拥有":locked?"🔒 "+TECH_ERAS[i]:"",
+        owned?(i===state.tool?"使用中":"已拥有"):locked?"🔒 未解锁":next?fmt(t.cost)+" 金币":"先买上一档",
+        locked||!next||state.coins<t.cost,owned,
+        ()=>{if(state.coins>=t.cost&&toolUnlocked(i)){state.coins-=t.cost;state.tool=i;SFX.buy();drawPriceSign();toast("🌿 新工具："+t.name+"！半径 "+t.radius+" 米",3200);renderShop();updateHUD()}else SFX.deny()},
+        locked);
     });
+  }else if(shopTab==="bag"){
+    const tier=state.bagTier,maxed=tier>=BAGCAP.length-1;
+    addItem("大背包","割下的草先装进背包，满了回大本营收购站卖钱。<br>当前容量 <b>"+fmt(bagCap())+" 捆</b>"+(maxed?"（已最大）":" → 下一档 <b>"+fmt(BAGCAP[tier+1]*(1+state.hearts*0.04))+" 捆</b>")+"<br>现在装着 "+fmt(state.bagUnits)+" 捆，值 "+fmt(state.bagValue)+" 金币",
+      "Lv."+tier,maxed?"已最大":fmt(BAGCOST[tier])+" 金币",maxed||state.coins<BAGCOST[tier],false,
+      ()=>{if(state.coins>=BAGCOST[tier]){state.coins-=BAGCOST[tier];state.bagTier++;SFX.buy();toast("🎒 背包扩到 "+fmt(bagCap())+" 捆！",3000);renderShop();updateHUD()}else SFX.deny()});
+    const priceRows=REGIONS.map((r,i)=>r.name+" "+fmtPrice(grassPricePerUnitAt(i===0?0:i===1?300:i===2?0:i===3?-300:0,i===2?-300:i===4?300:0))+" 金币/捆").join(" · ");
+    addItem("草价表","收购站按草种和距离出价，里程碑达成还会涨价 📈<br>"+priceRows+"<br>当前基础草价 "+fmtPrice(grassPricePerUnitAt(0,0))+" 金币/捆（工具品质 x"+TOOLS[state.tool].yield+"）",
+      "","","草价 "+fmtPrice(grassPricePerUnitAt(0,0)),true,true,()=>{});
+    for(const lg of LOGISTICS){
+      const lvl=state.logi[lg.id],mx=lvl>=lg.max,cost=Math.round(lg.base*Math.pow(lg.growth,lvl));
+      const locked=!sectionUnlocked("logistics");
+      addItem(lg.name,lg.desc(lvl)+(locked?"<br>🔒 清理 "+fmt(lg.unlock)+" ㎡ 解锁物流科技（还差 "+fmt(lg.unlock-clearedArea())+" ㎡）":""),
+        "Lv."+lvl+(mx?" MAX":""),locked?"🔒 未解锁":mx?"已满级":fmt(cost)+" 金币",
+        locked||mx||state.coins<cost,false,
+        ()=>{if(state.coins>=cost){state.coins-=cost;state.logi[lg.id]++;SFX.buy();drawPriceSign();renderShop();updateHUD()}else SFX.deny()},
+        locked);
+    }
+  }else if(shopTab==="attr"){
+    for(const a of ATTRS){
+      const lvl=state.attr[a.id],mx=lvl>=a.max,cost=attrCost(a);
+      addItem(a.name,a.desc(lvl)+"<br>等级 "+lvl+" / "+a.max,
+        "Lv."+lvl+(mx?" MAX":""),mx?"已满级":fmt(cost)+" 金币",mx||state.coins<cost,false,
+        ()=>{if(state.coins>=cost){state.coins-=cost;state.attr[a.id]++;SFX.buy();renderShop();updateHUD()}else SFX.deny()});
+    }
+    addItem("属性说明","半径决定一圈割多大，强度决定每点割多快，冷却决定耗能和连击保持。<br>前期便宜，几乎每趟卖草都能点一级；后期是主要金币去处。",
+      "","","知道了",true,true,()=>{});
+  }else if(shopTab==="era"){
+    const era=eraIndex(),next=ERAS[era+1];
+    addItem("当前纪元："+ERAS[era].name,ERAS[era].desc+"<br>纪元草价加成 x"+eraMul().toFixed(2)+"（每纪元 +8%）· 已清理 "+fmt(clearedArea())+" ㎡"+
+      (state.hearts?"<br>💚 旧版草原之心 x"+state.hearts+" 永久保留（草价 +"+(state.hearts*6)+"%）":""),
+      "纪元 "+(era+1)+"/"+ERAS.length,"","",true,true,()=>{});
+    ERAS.forEach((e,i)=>{
+      const got=i<=era;
+      addItem((got?"🌅 ":"🔒 ")+e.name,e.desc+"<br>解锁："+e.unlock+(got?"":"<br>清理 "+fmt(e.area)+" ㎡ 进入（还差 "+fmt(e.area-clearedArea())+" ㎡）"),
+        got?"已进入":"",got?"进行中":"未进入",true,got,()=>{},!got);
+    });
+    const nextMile=MILESTONES.find(m=>clearedArea()<m);
+    addItem("下一个目标",(next?"下一纪元「"+next.name+"」还差 "+fmt(next.area-clearedArea())+" ㎡；":"已进入最终纪元；")+
+      (nextMile?"下一里程碑 "+fmt(nextMile)+" ㎡（还差 "+fmt(nextMile-clearedArea())+" ㎡）奖金 +"+fmt(Math.round(60*Math.pow(1+nextMile/120,1.55)))+" 金币，草价再涨 20% 📈":"里程碑已全部达成"),
+      "","","继续割",true,true,()=>{});
   }else if(shopTab==="suit"){
+    const secLocked=!sectionUnlocked("suit");
     for(const s of SUIT){
       const lvl=state.suit[s.id],maxed=lvl>=s.max;
       const buyN=n=>{
@@ -3354,10 +3656,10 @@ function renderShop(){
         return{total,levels:l-lvl};
       };
       const one=buyN(1),ten=buyN(10);
-      addItem(s.name,s.desc(lvl),"Lv."+lvl+(maxed?" MAX":""),
-        maxed?"已满级":fmt(one.total)+" 金币"+(ten.levels>1&&state.coins>=ten.total?"<br><small>长按买10级 "+fmt(ten.total)+"</small>":""),
-        maxed||state.coins<one.total,false,
-        ()=>{});
+      addItem(s.name,s.desc(lvl)+(secLocked?"<br>🔒 清理 "+fmt(SECTION_UNLOCK.suit)+" ㎡ 解锁装备分区":""),"Lv."+lvl+(maxed?" MAX":""),
+        secLocked?"🔒 未解锁":maxed?"已满级":fmt(one.total)+" 金币"+(ten.levels>1&&state.coins>=ten.total?"<br><small>长按买10级 "+fmt(ten.total)+"</small>":""),
+        secLocked||maxed||state.coins<one.total,false,
+        ()=>{},secLocked);
       const btn=box.lastChild.querySelector(".buy");
       let pressT=null,longDone=false;
       btn.onpointerdown=()=>{longDone=false;pressT=setTimeout(()=>{
@@ -3368,32 +3670,29 @@ function renderShop(){
         else if(!longDone&&!maxed)SFX.deny()};
     }
   }else if(shopTab==="vehicles"){
+    const secLocked=!sectionUnlocked("vehicles");
     VEHICLES.forEach((v,i)=>{
-      const owned=state.ownedVehicles[i];
-      addItem(v.name,v.desc+"<br>速度 x"+v.speed+" · 清理 x"+v.spray+" · 范围 x"+v.radius,
+      const owned=state.ownedVehicles[i],locked=secLocked&&i>0;
+      addItem(v.name,v.desc+"<br>速度 x"+v.speed+" · 清理 x"+v.spray+" · 范围 x"+v.radius+(locked?"<br>🔒 清理 "+fmt(SECTION_UNLOCK.vehicles)+" ㎡ 解锁载具分区":""),
         i===state.vehicle?"驾驶中":owned?"已拥有":"",
-        owned?(i===state.vehicle?"驾驶中":"驾驶"):fmt(v.cost)+" 金币",
-        (!owned&&state.coins<v.cost)||i===state.vehicle,owned,
+        locked?"🔒 未解锁":owned?(i===state.vehicle?"驾驶中":"驾驶"):fmt(v.cost)+" 金币",
+        locked||(!owned&&state.coins<v.cost)||i===state.vehicle,owned,
         ()=>{
           if(!owned){if(state.coins<v.cost)return SFX.deny();state.coins-=v.cost;state.ownedVehicles[i]=true;toast("🚜 新载具："+v.name+"！",3200)}
           state.vehicle=i;SFX.buy();renderShop();updateHUD();
-        });
+        },locked);
     });
   }else if(shopTab==="auto"){
+    const secLocked=!sectionUnlocked("auto");
     for(const a of AUTO){
       const lvl=state.auto[a.id],maxed=lvl>=a.max,cost=upgradeCost(a,lvl);
-      addItem(a.name,a.desc(lvl)+"<br>下一级："+a.desc(lvl+1),"Lv."+lvl+(maxed?" MAX":""),
-        maxed?"已满级":fmt(cost)+" 金币",maxed||state.coins<cost,false,
-        ()=>{if(state.coins>=cost){state.coins-=cost;state.auto[a.id]++;SFX.buy();renderShop();updateHUD()}else SFX.deny()});
+      addItem(a.name,a.desc(lvl)+"<br>下一级："+a.desc(lvl+1)+(secLocked?"<br>🔒 清理 "+fmt(SECTION_UNLOCK.auto)+" ㎡ 解锁自动化分区":""),"Lv."+lvl+(maxed?" MAX":""),
+        secLocked?"🔒 未解锁":maxed?"已满级":fmt(cost)+" 金币",secLocked||maxed||state.coins<cost,false,
+        ()=>{if(state.coins>=cost){state.coins-=cost;state.auto[a.id]++;SFX.buy();renderShop();updateHUD()}else SFX.deny()},secLocked);
     }
   }else if(shopTab==="regions"){
     REGIONS.forEach((o,i)=>{
-      const owned=state.regions[i];
-      const done=state.plotsDone.filter(s=>regionOf(s)===i).length;
-      addItem(o.name,o.desc+"<br>地块 "+(i*PLOTS_PER_REGION+1)+"~"+((i+1)*PLOTS_PER_REGION)+" · 已完成 "+done+"/"+PLOTS_PER_REGION,
-        owned?"已解锁":"",
-        owned?"已解锁":fmt(o.cost)+" 金币",owned||state.coins<o.cost,owned,
-        ()=>{if(state.coins>=o.cost){state.coins-=o.cost;state.regions[i]=true;SFX.milestone();toast("🗺️ 新区域解锁："+o.name,3600);renderShop();updateHUD()}else SFX.deny()});
+      addItem(o.name,o.desc+"<br>同一颗星球上的地貌带，走过去就到，不用解锁。","","在地图上",true,true,()=>{});
     });
   }else{
     for(const a of ACHS){
@@ -3404,11 +3703,11 @@ function renderShop(){
       ()=>{state.sound=!state.sound;if(!state.sound)mowSound(false);renderShop()});
     addItem("画质","当前："+qualityLabel()+"（高=多草叶+阴影，中=均衡，低=省电流畅）","","切换",false,false,
       ()=>{state.quality=(state.quality+2)%3;applyQuality();renderShop()});
-    addItem("存档","自动保存到本机。班次 "+state.shift+" · 已玩 "+fmtTime(state.stats.playTime)+" · 累晕 "+state.stats.faints+" 次","","立即保存",false,false,
+    addItem("存档","自动保存到本机。已玩 "+fmtTime(state.stats.playTime)+" · 卖草 "+fmt(state.stats.soldUnits)+" 捆 · "+ERAS[eraIndex()].name,"","立即保存",false,false,
       ()=>{save();toast("💾 已保存",1800)});
     addItem("重置存档","删掉全部进度，从徒手拔草重新开始。想清楚！","","重置",false,false,
-      ()=>{closeShop();openInfo("🗑️ 确定重置？","全部工具、地块、金币都会消失，无法恢复。",
-        [{label:"确定，全部删掉",fn:()=>{localStorage.removeItem("grassClearSaveV1");state=freshState();fatigue=0;tileDisp.plot=-1;lastRegion=-1;placeAtSpawn();save();updateHUD();toast("新存档开始：先徒手拔草吧 🌱",3600)}},
+      ()=>{closeShop();openInfo("🗑️ 确定重置？","全部工具、清理痕迹、金币都会消失，无法恢复。",
+        [{label:"确定，全部删掉",fn:()=>{localStorage.removeItem("grassClearSaveV1");state=freshState();fatigue=0;lastMilestone=0;clearTexDirty=true;lastRegion=-1;drawPriceSign();placeAtSpawn();save();updateHUD();toast("新存档开始：先徒手拔草装满小背包吧 🌱",3600)}},
          {label:"取消",fn:null}])});
   }
 }
@@ -3423,47 +3722,74 @@ function openInfo(title,sub,buttons,itemsHtml){
   }
   $("infomodal").style.display="flex";
 }
-function openPlots(){
-  let html='<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px">';
-  for(let i=0;i<PLOT_COUNT;i++){
-    const done=state.plotsDone.includes(i),un=plotUnlocked(i),cur=i===state.plot;
-    const frac=Math.floor(plotFrac(i)*100);
-    const regionCols=["#65a30d","#db2777","#0f766e","#0284c7","#7c3aed"];
-    html+='<button data-plot="'+i+'" style="padding:10px 2px;border-radius:11px;border:2.5px solid '+(cur?"#f59e0b":"rgba(101,163,13,.35)")+
-      ';background:'+(done?"#dcfce7":un?regionCols[regionOf(i)]+"33":"rgba(0,0,0,.05)")+
-      ';color:#2c3a1e;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">'+(i+1)+'<br><small>'+(done?"完成 ✓":un?frac+"%":"🔒")+'</small></button>';
+function drawWorldMap(cv,big){
+  const g=cv.getContext("2d"),S=cv.width,c=S/2,R=S/2-4;
+  g.clearRect(0,0,S,S);
+  g.fillStyle="#1d7fb8";g.beginPath();g.arc(c,c,R,0,7);g.fill();
+  const cols=["#6fbf4a","#e8a7c3","#4da873","#cfe4f5","#8fd8ae"];
+  for(let b=0;b<5;b++){
+    g.fillStyle=cols[b];g.beginPath();g.moveTo(c,c);
+    if(b===0){g.arc(c,c,R*210/WORLD_R,0,7)}
+    else{
+      const a0=[0,-Math.PI/4,-Math.PI*3/4,Math.PI*3/4,Math.PI/4][b];
+      const a1=[0,Math.PI/4,-Math.PI/4,-Math.PI*3/4,Math.PI*3/4][b];
+      g.arc(c,c,R,a0,a1);
+    }
+    g.closePath();g.fill();
   }
-  html+="</div>";
-  openInfo("🗺️ 草原地块图",
-    "共 "+PLOT_COUNT+" 个地块，5 个生态区域。点已解锁的地块，拖拉机带你过去。<br>当前地块 "+(state.plot+1)+"（"+REGIONS[regionOf(state.plot)].name+"），草原已清理 "+(meadowFrac()*100).toFixed(2)+"%",
-    [{label:"关闭",fn:null}],html);
-  document.querySelectorAll("[data-plot]").forEach(b=>{
-    b.onclick=()=>{
-      const i=Number(b.dataset.plot);
-      if(!plotUnlocked(i)){
-        const o=regionOf(i);
-        toast(state.regions[o]?"🔒 先完成前一个地块":"🔒 先在工具商店解锁「"+REGIONS[o].name+"」",3200);
-        SFX.deny();return;
-      }
-      $("infomodal").style.display="none";
-      state.plot=i;tileDisp.plot=-1;save();
-      if(state.loc!=="field")travel("field");
-      else{fatigue=Math.max(0,fatigue-25);placeAtSpawn();toast("🚜 已抵达地块 "+(i+1)+"（"+REGIONS[regionOf(i)].name+"）",2400);SFX.travel()}
-      updateHUD();
-    };
-  });
+  g.fillStyle="#6fbf4a";g.beginPath();g.arc(c,c,R*210/WORLD_R,0,7);g.fill();
+  /* 已清理痕迹 */
+  g.fillStyle="rgba(254,249,195,0.95)";
+  const cells=state.world?state.world.cells:{};
+  let drawn=0;
+  for(const k in cells){
+    if(cells[k]<25)continue;
+    const i=k.indexOf(","),x=(+k.slice(0,i)+0.5)*CELL,z=(+k.slice(i+1)+0.5)*CELL;
+    const mx=c+x/WORLD_R*R,my=c+z/WORLD_R*R;
+    const sz=big?Math.max(2,CELL/WORLD_R*R*1.6):Math.max(1.2,CELL/WORLD_R*R*1.6);
+    g.fillRect(mx-sz/2,my-sz/2,sz,sz);
+    if(++drawn>26000)break;
+  }
+  /* 大本营 + 玩家 */
+  g.fillStyle="#f59e0b";g.beginPath();g.arc(c,c,big?6:3.4,0,7);g.fill();
+  g.strokeStyle="#fff";g.lineWidth=big?2.4:1.6;g.stroke();
+  if(state.loc==="field"){
+    const px=c+player.x/WORLD_R*R,py=c+player.z/WORLD_R*R;
+    g.save();g.translate(px,py);g.rotate(Math.atan2(Math.sin(player.yaw),-Math.cos(player.yaw))+Math.PI);
+    g.fillStyle="#fff";g.beginPath();g.moveTo(0,big?-9:-6);g.lineTo(big?6:4,big?7:5);g.lineTo(big?-6:-4,big?7:5);
+    g.closePath();g.fill();g.restore();
+  }
+  if(big){
+    g.fillStyle="rgba(20,50,10,0.9)";g.font="900 17px sans-serif";g.textAlign="center";
+    g.fillText("竹林",c,26);g.fillText("雪原",30,c);g.fillText("花海",S-30,c);g.fillText("云端高地",c,S-14);
+    g.fillText("🏡大本营",c,c-12);
+  }
 }
-
+let minimapT=0;
+function drawMinimap(){
+  const now=performance.now();if(now-minimapT<450)return;minimapT=now;
+  const cv=document.getElementById("minimap");if(!cv)return;
+  cv.style.display=state.loc==="field"?"":"none";
+  if(state.loc==="field")drawWorldMap(cv,false);
+}
+function openPlots(){
+  const html='<canvas id="bigmap" width="520" height="520" style="width:min(78vw,520px);height:auto;display:block;margin:0 auto;border-radius:50%"></canvas>';
+  openInfo("🌍 草原地球",
+    "一颗星球，没有关卡。半径 850 米，总面积 "+fmt(WORLD_AREA)+" ㎡。<br>已清理 <b>"+fmt(clearedArea())+" ㎡</b>（"+(globalFrac()*100).toFixed(7)+"%），浅黄色就是你留下的痕迹。<br>东花海 · 北竹林 · 西雪原 · 南云端高地，走过去就到。",
+    [{label:"关闭，继续割草",fn:null},
+     {label:"🏡 回大本营",fn:()=>{if(state.loc==="field")travel("farm")}}],html);
+  drawWorldMap(document.getElementById("bigmap"),true);
+}
 /* ================= HUD ================= */
 function updateHUD(){
   $("coins").textContent=fmt(state.coins);
-  $("coinrate").textContent=autoDps()>0?"+"+fmt(autoDps()*coinPerHP(state.plot)*0.85)+"/秒":"";
+  $("coinrate").textContent=autoDps()>0?"自动 +"+fmt(autoDps()*coinPerHPAt(player.x,player.z)*0.9)+"/秒":"";
   const sf=meadowFrac();
-  $("proglabel").textContent="🌍 地球草原已清理 "+(sf/10000).toFixed(7)+"%"+(state.shift>1?" · 第"+state.shift+"班次":"");
-  $("progbar").style.width=(sf*100)+"%";
-  $("loclabel").textContent=state.loc==="field"?REGIONS[regionOf(state.plot)].name:"农场小屋";
+  $("proglabel").textContent="🌍 地球草原已清理 "+(sf*100).toFixed(7)+"% · "+fmt(clearedArea())+" ㎡"+(state.shift>1?" · 第"+state.shift+"班次":"");
+  $("progbar").style.width=Math.min(100,sf*100)+"%";drawMinimap();
+  $("loclabel").textContent=state.loc==="field"?REGIONS[biomeAt(player.x,player.z)].name:"农场大本营";
   $("plotlabel").textContent=state.loc==="field"
-    ?"地块 "+(state.plot+1)+" · "+Math.floor(plotFrac(state.plot)*100)+"%"
+    ?"距大本营 "+Math.round(Math.hypot(player.x,player.z))+" 米"
     :"仓库 "+fmt(state.warehouse);
   $("energytext").textContent=fmt(state.energy)+" / "+fmt(tankCap());
   $("energyfill").style.width=Math.min(100,state.energy/tankCap()*100)+"%";
@@ -3476,18 +3802,44 @@ function updateHUD(){
   $("warehousefill").style.width=Math.min(100,state.warehouse/warehouseCap()*100)+"%";
   $("fatiguetext").textContent=Math.floor(fatigue)+"%"+(fatigue>75?" ⚠️ 快回车边休息！":"");
   $("fatiguefill").style.width=Math.min(100,fatigue)+"%";
+  $("bagtext").textContent=fmt(state.bagUnits)+"/"+fmt(bagCap())+" 捆 · 值"+fmt(state.bagValue)+(bagFull()?" ⚠️满":"");
+  $("bagfill").style.width=Math.min(100,state.bagUnits/bagCap()*100)+"%";
+  $("bagrow").classList.toggle("full",bagFull());
+  const st=state.loc==="field"?FIELD_STATION:FARM_STATION;
+  const showGuide=(bagFull()||(state.stats.soldCoins===0&&state.bagUnits>=bagCap()*0.99))&&!window.__titleOpen;
+  $("guide").style.display=showGuide?"flex":"none";
+  if(showGuide){
+    const dx=st.x-player.x,dz=st.z-player.z,dist=Math.hypot(dx,dz);
+    const rel=Math.atan2(dx,-dz)-player.yaw;
+    $("guidearrow").style.transform="rotate("+(rel*180/Math.PI-90)+"deg)";
+    $("guidetext").textContent="🎒 满包！回收购站卖草 · "+Math.round(dist)+"米";
+  }
   $("travelbtn").textContent=state.loc==="field"?"回农场":"去草原";
   $("mowbtn").innerHTML=state.loc==="field"
     ?'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M5 21c0-8 4.5-13.5 14-14 .5 9.5-4.5 14.5-12.5 14.5"/><path d="M5 21c2.5-5.5 6.5-9.5 11-12"/></svg><br>连点割草'
     :'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M6 21L15 8M12 4l7 3-2.4 3.4L10 7.4zM15 8l-1.8 2.6"/></svg><br>连点打包';
   let obj="";
+  const attrTotal=state.attr.radius+state.attr.power+state.attr.cool;
   if(state.loc==="field"){
-    if(state.energy<1&&state.cart<1)obj="🔋 没电了！点「回农场」补给打包";
+    if(bagFull())obj="🎒 背包满了！跟随箭头回大本营收购站卖草 💰";
+    else if(state.energy<1&&state.cart<1)obj="🔋 没电了！点「回农场」补给打包";
     else if(state.energy<tankCap()*0.18)obj="🔋 能量快没了，去补给车边按住互动充能";
     else if(fatigue>72)obj="😮‍💨 太累了！回补给车边休息，或回农场";
-    else obj="🌿 连点割草 · 地块 "+(state.plot+1)+"（"+Math.floor(plotFrac(state.plot)*100)+"%）";
+    else if(state.stats.soldCoins===0)obj="🌱 连点割草装满背包（"+fmt(state.bagUnits)+"/"+fmt(bagCap())+" 捆），满了回收购站卖钱";
+    else if(state.tool===0&&state.coins>=40)obj="🛒 卖草赚钱了！打开工具商店，买第一把园艺剪刀（40 金币）";
+    else if(state.tool===0)obj="🎒 再割满一包卖掉，攒 40 金币买剪刀（现有 "+fmt(state.coins)+"）";
+    else if(state.bagTier===0&&state.coins>=25)obj="🎒 打开商店「背包」页，把背包扩到 10 捆（25 金币）";
+    else if(attrTotal<3&&state.coins>=8)obj="⬆️ 打开商店「属性」页，点一级切割半径/强度/冷却";
+    else{
+      const nt=TOOLS[state.tool+1],nm=MILESTONES.find(m=>clearedArea()<m);
+      obj="🌿 连点割草 · 背包 "+fmt(state.bagUnits)+"/"+fmt(bagCap())+" 捆"+
+        (nt&&!toolUnlocked(state.tool+1)?" · 🔬 "+nt.name+"还差 "+fmt(nt.unlock-clearedArea())+" ㎡":
+         nm?" · 🏁 里程碑还差 "+fmt(nm-clearedArea())+" ㎡":" · 割完整颗星球！");
+    }
   }else{
-    obj=state.bales>0
+    obj=state.bagUnits>0.01
+      ?"💰 去收购站卖草：背包 "+fmt(state.bagUnits)+" 捆，值 "+fmt(state.bagValue)+" 金币"
+      :state.bales>0
       ?"🌾 抱着 "+state.bales+" 捆干草，去仓库边按互动入库"
       :"🌾 去干草堆边连点打包，或点「去草原」继续割";
   }
@@ -3530,9 +3882,8 @@ function endPointer(e){
 window.addEventListener("pointerup",endPointer);
 window.addEventListener("pointercancel",endPointer);
 $("joy").addEventListener("pointerdown",e=>{audio();joyTouch={id:e.pointerId};e.preventDefault()});
-function setMow(on){
+function setMow(on){ /* 只做按钮按下视觉：割草只认点按，一直连点也只算一下 */
   mowing=on;$("mowbtn").classList.toggle("holding",on);
-  if(!on)mowSound(false);
 }
 $("mowbtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();tapMow();setMow(true)});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("mowbtn").addEventListener(ev,()=>setMow(false)));
@@ -3560,7 +3911,8 @@ window.addEventListener("beforeunload",save);
 let lastT=performance.now(),hudT=0,achT=0,baleAcc=0;
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const rawDt=Math.min(0.5,(now-lastT)/1000);
+  let dt=Math.min(0.05,rawDt);lastT=now;
   const t=now/1000;
   const modalOpen=window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex";
   if(combo>0){
@@ -3586,40 +3938,43 @@ function frame(now){
       player.x+=(sin*(-mz)+cos*mx)/Math.max(1,mm)*sp*dt;
       player.z+=(-cos*(-mz)+sin*mx)/Math.max(1,mm)*sp*dt;
       player.bob+=dt*sp*0.55;
-      const lim=state.loc==="field"?PLOT_SIZE/2+3:46;
-      player.x=Math.max(-lim,Math.min(lim,player.x));
-      player.z=Math.max(-lim,Math.min(lim,player.z));
+      if(state.loc==="field"){
+        const rr=Math.hypot(player.x,player.z),maxR=WORLD_R-6;
+        if(rr>maxR){player.x*=maxR/rr;player.z*=maxR/rr}
+      }else{
+        player.x=Math.max(-46,Math.min(46,player.x));
+        player.z=Math.max(-46,Math.min(46,player.z));
+      }
       if(state.loc==="field"&&state.suit.boots>0)
         clearAt(player.x,player.z,2.6,state.suit.boots*9*pressureMul(),dt,true);
     }
     state.warehouse=Math.min(warehouseCap(),state.warehouse+warehouseSupply()*dt);
+    if(state.logi.drone>0&&state.bagUnits>0)sellGrass(autoSellRate()*dt); /* 收购无人机自动卖草 */
+    const station=state.loc==="field"?FIELD_STATION:FARM_STATION;
+    const nearStation=Math.hypot(player.x-station.x,player.z-station.z)<7.5;
+    if(nearStation&&state.bagUnits>0){
+      const wasFull=bagFull();
+      sellGrass((bagCap()*2.2+6)*rawDt); /* 站在收购圈里自动结算，满包约0.5秒卖完 */
+      if(state.bagUnits<=0&&wasFull){state.stats.sellTrips++;toast("💰 卖完了！余额 "+fmt(state.coins)+" 金币，去商店升级吧",3000);save()}
+    }
     if(state.loc==="field"){
       const nearCart=Math.hypot(player.x-CART.x,player.z-CART.z)<8.5;
-      if(now>fatiguePauseUntil)fatigue+=fatigueRate()*dt*(nearCart?-2.4:1)*(plotFrac(state.plot)>0.7?0.75:1);
+      if(now>fatiguePauseUntil)fatigue+=fatigueRate()*dt*(nearCart?-2.4:1)*(1/(1+state.vehicle*0.35));
       fatigue=Math.max(0,fatigue);
       if(fatigue>78&&now-alarmT>900){SFX.alarm();alarmT=now}
       if(fatigue>=100){faintOut()}
-      const holdAim=mowing?aimGroundPoint():null;
-      const holdHasGrass=holdAim&&grassRemainingAt(holdAim.x,holdAim.z,mowRadius())>=2.5;
-      if(mowing&&state.energy>0&&holdHasGrass){
-        const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
-        state.energy=Math.max(0,state.energy-flow*dt*0.55);
-        state.stats.mowTime+=dt;
-        clearAt(holdAim.x,holdAim.z,mowRadius(),mowDps()*0.35,dt,false);
-        mowSound(true);
-        mowFX(holdAim,dt*0.6,t);
-      }else{
-        mowSound(false);
-        if(mowing&&state.energy<=0&&now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
-      }
       const ad=autoDps();
-      if(ad>0&&!state.plotsDone.includes(state.plot)){
-        const cell=PLOT_SIZE/GRID;
-        const gx=Math.floor(Math.random()*GRID),gz=Math.floor(Math.random()*GRID);
-        clearAt(-PLOT_SIZE/2+(gx+0.5)*cell,-PLOT_SIZE/2+(gz+0.5)*cell,cell*1.15,ad,dt,true);
+      if(ad>0){
+        const aa=Math.random()*Math.PI*2,ar=6+Math.random()*30;
+        clearAt(player.x+Math.cos(aa)*ar,player.z+Math.sin(aa)*ar,4.5,ad,dt,true);
       }
       ctxAction=null;
-      if(nearCart){
+      if(nearStation&&state.bagUnits>0){
+        ctxAction={label:"💰 一键卖草（"+fmt(state.bagUnits)+" 捆 ≈ "+fmt(state.bagValue)+" 金币）",fn:()=>{
+          sellGrass(state.bagUnits);state.stats.sellTrips++;
+          toast("💰 卖草收入已到账，余额 "+fmt(state.coins)+" 金币",2800);save();updateHUD();
+        }};
+      }else if(nearCart){
         ctxAction={label:state.cart>1?"🔋 按住充能休息":"🚜 补给车没货了，回农场",fn:()=>{
           if(state.cart<=0||state.energy>=tankCap())return;
           const take=Math.min(refillRate()*dt,state.cart,tankCap()-state.energy);
@@ -3631,18 +3986,13 @@ function frame(now){
       fatigue=Math.max(0,fatigue-30*dt);
       let nearHay=null;
       for(const n of HAY_NODES)if(Math.hypot(player.x-n.x,player.z-n.z)<7.5)nearHay=n;
-      if(mowing&&nearHay){
-        baleAcc+=dt*(1+state.auto.breaker*0.12);
-        if(Math.random()<dt*8){SFX.bale();
-          spawnParticle(nearHay.x,2,nearHay.z,(Math.random()-0.5)*5,3+Math.random()*3,(Math.random()-0.5)*5,0.7,"#fde68a",2.8,8)}
-        if(baleAcc>=1.15){
-          baleAcc=0;
-          if(state.bales<8+state.suit.tank){state.bales++;state.stats.bales++;floatNum("🌾 +1 草捆","#fde68a")}
-          else toast("🌾 抱不下了，先把草捆送进仓库",2000);
-        }
-      }
       ctxAction=null;
-      if(Math.hypot(player.x-WAREHOUSE.x,player.z-WAREHOUSE.z)<8.5&&state.bales>0){
+      if(nearStation&&state.bagUnits>0){
+        ctxAction={label:"💰 一键卖草（"+fmt(state.bagUnits)+" 捆 ≈ "+fmt(state.bagValue)+" 金币）",fn:()=>{
+          sellGrass(state.bagUnits);state.stats.sellTrips++;
+          toast("💰 卖草收入已到账，余额 "+fmt(state.coins)+" 金币",2800);save();updateHUD();
+        }};
+      }else if(Math.hypot(player.x-WAREHOUSE.x,player.z-WAREHOUSE.z)<8.5&&state.bales>0){
         ctxAction={label:"🌾 草捆入库（"+state.bales+"捆）",fn:()=>{
           const add=state.bales*95;
           state.warehouse=Math.min(warehouseCap(),state.warehouse+add);
@@ -3663,7 +4013,7 @@ function frame(now){
   }
   if(window.__titleOpen||state.loc==="field")drawFieldScene(t);else drawFarmScene(t);
   drawParticles(dt);
-  drawViewmodel(t,mowing&&state.loc==="field");
+  drawViewmodel(t,false);
   hudT+=dt;if(hudT>0.18){hudT=0;updateHUD()}
   achT+=dt;if(achT>2.5){achT=0;checkAch()}
   saveT+=dt;if(saveT>6){saveT=0;save()}
@@ -3676,14 +4026,14 @@ function offlineEarnings(){
   const capped=Math.min(away,8*3600);
   const supply=warehouseSupply()*capped;
   state.warehouse=Math.min(warehouseCap(),state.warehouse+supply);
-  const coinGain=autoDps()*coinPerHP(state.plot)*capped*0.32;
+  const coinGain=autoDps()*coinPerHPAt(0,0)*capped*0.18;
   if(coinGain>10||supply>20){
     addCoins(coinGain,false);
     setTimeout(()=>openInfo("🌙 欢迎回来，清道夫",
       "你离开了 "+fmtTime(away)+"。自动化队伍没闲着：<br>"+
-      (coinGain>10?"💰 自动清理赚取 <b>"+fmt(coinGain)+" 金币</b><br>":"")+
+      (coinGain>10?"💰 自动化割草卖草赚取 <b>"+fmt(coinGain)+" 金币</b><br>":"")+
       (supply>20?"🏠 仓库补给 <b>"+fmt(supply)+"</b><br>":"")+
-      "草原已清理 "+(meadowFrac()*100).toFixed(2)+"%，继续割！",
+      "地球已清理 "+(meadowFrac()*100).toFixed(5)+"%（"+fmt(clearedArea())+" ㎡），继续割！",
       [{label:"继续割草 🌿",fn:null}]),700);
   }
 }
