@@ -33,6 +33,16 @@ targets:
       - path: www
         type: folder
 
+    # Belt and braces: the folder reference above did not land in the .app
+    # on the first CI build, so copy the game in explicitly after building.
+    postBuildScripts:
+      - name: Copy game into app bundle
+        script: |
+          set -e
+          mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www"
+          cp "$SRCROOT/www/index.html" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www/index.html"
+          ls -la "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www"
+
     settings:
       base:
         PRODUCT_NAME: ExtinguishTheSun
@@ -46,6 +56,7 @@ targets:
         GENERATE_INFOPLIST_FILE: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: "NO"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
         # Signing is intentionally left enabled here so the project also
         # works in Xcode on a Mac. The GitHub Actions workflow overrides
         # these on the xcodebuild command line to produce an UNSIGNED .ipa.
