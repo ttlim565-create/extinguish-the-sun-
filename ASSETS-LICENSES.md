@@ -1,50 +1,57 @@
 # 素材台账（上架 Steam / App Store 版权备查）
 
-更新：2026-12-30
+更新：2026-12-30（手工高模版，用户已确认素材清单）
 
-## 第三方素材
+## 第三方素材：Poly Haven（全部 CC0 1.0 公共领域）
 
-### Kenney Nature Kit 2.1 — CC0 1.0（公共领域）
-- 作者：Kenney（www.kenney.nl）
-- 官方页：https://kenney.nl/assets/nature-kit
-- 实际下载镜像：https://opengameart.org/content/nature-kit
-  （文件 `Nature Kit (2.1).zip`，与官方包同名同版；包内 `License.txt` 已核对）
-- License 原文要点：Creative Commons Zero (CC0)，
-  http://creativecommons.org/publicdomain/zero/1.0/
-  "This content is free to use in personal, educational and commercial projects.
-  Support us by crediting Kenney or www.kenney.nl (this is not mandatory)"
-- 商用/广告变现：允许。署名：不强制（游戏内「玩法说明」已自愿致谢）。
-- 使用方式：以下模型几何提取后量化压缩（顶点色三角面，约 175KB base64（含车辆））
-  内嵌进 `www/index.html` 的 `KENNEY` 数据，实例化渲染；材质色按游戏暖光调色，
-  几何未改形。无纹理文件内嵌。
-- 实际用到的模型（20 件）：
-  tree_oak, tree_detailed, tree_default, tree_fat, tree_pineTallA_detailed,
-  plant_bushDetailed, plant_bushLarge, plant_flatTall,
-  rock_largeA, rock_largeB, rock_largeC, rock_smallA,
-  flower_redA, flower_yellowA, flower_purpleA,
-  mushroom_redGroup, stump_roundDetailed, log_stack,
-  fence_simple（已内嵌，暂未摆放）, crops_wheatStageB（农场麦田）
-- 车辆见下方 Car Kit
+Poly Haven 全部资产均为 CC0：可商用、可修改、可用于广告变现游戏，
+无需署名。官方授权说明：https://polyhaven.com/license
+下载方式：Poly Haven 官方 API（api.polyhaven.com）+ dl.polyhaven.org。
+使用方式：模型几何抽稀/量化压缩、纹理降采样后 base64 内嵌进
+`www/index.html`（PH_ASSETS / PH_TEX），离线单文件，实例化渲染。
 
-### Kenney Car Kit 3.1 — CC0 1.0（公共领域）
-- 作者：Kenney（www.kenney.nl）；官方页：https://kenney.nl/assets/car-kit
-- 实际下载镜像：https://opengameart.org/content/car-kit
-  （文件 `kenney_car-kit_3.1.zip`；包内 `License.txt` 已核对：CC0，
-  个人/教育/商用均可，署名不强制）
-- 使用模型（2 件）：truck（收购站货车车身）、tractor（农场拖拉机车身）。
-  轮子网格面数过高已剔除，改程序化轮胎；车身颜色由包内 colormap 贴图
-  按面采样为顶点色后量化内嵌，无贴图文件内嵌。
+### 3D 模型
+| 素材 | 作者 | 来源 | 游戏内用途 |
+|---|---|---|---|
+| Island Tree 02 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/island_tree_02 | 主力大树（hi/lo LOD，叶片抽稀放大+叶面片填充；粉调=花海） |
+| Grass Medium 02 | Rico Cilliers | https://polyhaven.com/a/grass_medium_02 | 近处草簇点缀、金调麦田、竹叶面片 |
+| Rock Moss Set 01 | Kless Gyzen | https://polyhaven.com/a/rock_moss_set_01 | 苔藓岩石（取 3 块轮换） |
+| Tree Stump 01 | Rob Tuytel | https://polyhaven.com/a/tree_stump_01 | 树桩 |
+| Wild Rooibos Bush | James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/wild_rooibos_bush | 灌木 |
+| Flower Gazania | James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/flower_gazania | 立体花丛（2 个变体） |
+| Wooden Crate 01 | James Ray Cock | https://polyhaven.com/a/wooden_crate_01 | 木箱（出生点/收购站/农场） |
+| Barrel 03 | Serhii Khromov | https://polyhaven.com/a/barrel_03 | 油桶 |
+
+### PBR 纹理（含法线，降采样 512/384/256 内嵌）
+| 素材 | 作者 | 来源 | 游戏内用途 |
+|---|---|---|---|
+| Leafy Grass | Charlotte Baglioni | https://polyhaven.com/a/leafy_grass | 地面草皮（割过地面同图浅调） |
+| Bark Brown 01 | Rob Tuytel | https://polyhaven.com/a/bark_brown_01 | 树干/原木树皮 |
+| Pine Bark | Dimitrios Savva | https://polyhaven.com/a/pine_bark | 雪原松树干 |
+| Oak Wood Planks | Dimitrios Savva | https://polyhaven.com/a/oak_wood_planks | 谷仓墙（染红）、围栏、招牌、工具木柄、木桥 |
+| Clay Roof Tiles 02 | Amal Kumar | https://polyhaven.com/a/clay_roof_tiles_02 | 屋顶瓦 |
+| White Plaster Rough 01 | Rob Tuytel | https://polyhaven.com/a/white_plaster_rough_01 | 小屋/风车墙面 |
+| Stony Dirt Path | eye-candy.xyz | https://polyhaven.com/a/stony_dirt_path | 土路 |
+| Mossy Rock | Rob Tuytel | https://polyhaven.com/a/mossy_rock | 岩石/山体纹理 |
+| Dirt | Charlotte Baglioni | https://polyhaven.com/a/dirt | 泥土（塘边等） |
+
+模型自带纹理（树干/树枝/叶片、草簇、岩石、树桩、灌木、花、木箱、油桶
+的 diffuse/normal/alpha）随对应模型同为 CC0，来源同上表模型页。
 
 ## 程序化自制（无第三方版权）
-- 草海实例化叶片 + shader、地面/木板/屋顶/岩石/干草/金属/树叶/花朵/云朵
-  程序化贴图、农场建筑、收购站皮卡、工具模型、粒子、UI —— 均为本项目代码生成。
+- 收购站精细皮卡货车、拖拉机、第一人称工具（剪刀/镰刀/打草机等）、
+  松树（针叶锥层）、竹子（竹节+叶面片）、蘑菇、原木堆、麦穗氛围、
+  草海实例化叶片 + shader、干草/金属程序化贴图、农场建筑、粒子、UI
+  ——均为本项目代码生成。
 - Three.js r147（MIT License，文件内保留版权头）。
 
-## 未采用
-- Sketchfab：逐个模型 license 不一且下载需登录，未使用任何 Sketchfab 素材。
-- Quaternius / KayKit / Poly Pizza：本轮未下载使用（如后续引入在此登记）。
+## 已移除 / 未采用
+- Kenney Nature Kit / Car Kit：上一版使用，本版已全部移除（块状低多边形）。
+- Sketchfab（含 POLYSCAN 草簇包）：无免费授权/带 NoAI，未使用任何文件，
+  仅作风格参考。
+- Quaternius / KayKit：低多边形，本轮未使用。
 
 ## 上架提醒
-- CC0 素材无需署名，但保留本台账备查；商店页可自愿写
-  "Nature models by Kenney (CC0)"。
+- CC0 素材无需署名，保留本台账备查；游戏内「玩法说明」已自愿致谢
+  Poly Haven。商店页可自愿写 "Nature assets by Poly Haven (CC0)"。
 - 游戏名/玩法/美术为原创，未复制参考游戏的资产与文本。
