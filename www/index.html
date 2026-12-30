@@ -411,7 +411,7 @@ const REGIONS=[
   grass:[0x389e7e,0x6ad49a,0xccf5d2],ground:0xf0fff4,sky:[0x5a6fd6,0xa8b8f0,0xffe3ec],
   fog:0xd8dcf5,sun:0xffe8d0,hemiSky:0xd0dcff,hemiGround:0x4a7a5c,tree:0x4a9e7a,flower:[0xf9a8d4,0xffffff,0xfde68a,0xa5b4fc],particle:"cloud"}
 ];
-const PLOTS_PER_REGION=12, PLOT_COUNT=60, GRID=12, PLOT_SIZE=78;
+const PLOTS_PER_REGION=12, PLOT_COUNT=60, GRID=24, PLOT_SIZE=78;
 function plotHP(i){return 2200*Math.pow(1.36,i)*state.mul}
 function plotBonus(i){return Math.round(170*Math.pow(1.36,i)*state.mul)}
 function coinPerHP(i){return 0.13*Math.pow(1.03,i)}
@@ -466,9 +466,16 @@ state=load()||freshState();
 
 function patchArr(i){
   if(!state.patches[i])state.patches[i]=new Array(GRID*GRID).fill(0).join(",");
-  return state.patches[i].split(",").map(Number);
+  let a=state.patches[i].split(",").map(Number);
+  if(a.length!==GRID*GRID){ /* 旧存档 12x12 -> 24x24 重采样 */
+    const og=Math.round(Math.sqrt(a.length))||12,out=new Array(GRID*GRID).fill(0);
+    for(let gz=0;gz<GRID;gz++)for(let gx=0;gx<GRID;gx++)
+      out[gz*GRID+gx]=a[Math.min(og-1,Math.floor(gz/GRID*og))*og+Math.min(og-1,Math.floor(gx/GRID*og))]||0;
+    a=out;state.patches[i]=a.join(",");
+  }
+  return a;
 }
-function setPatchArr(i,a){state.patches[i]=a.map(v=>Math.round(Math.min(100,Math.max(0,v)))).join(",");clearTexDirty=true}
+function setPatchArr(i,a){state.patches[i]=a.map(v=>Math.round(Math.min(100,Math.max(0,v))*100)/100).join(",");clearTexDirty=true}
 function plotFrac(i){
   if(state.plotsDone.includes(i))return 1;
   const a=patchArr(i);let s=0;for(const v of a)s+=v;
@@ -974,7 +981,7 @@ const grassUniforms={
 let grassMesh=null;
 function bladeGeometry(){
   /* 细长弯曲叶片：6 段，宽度收窄，顶端自然弯垂 */
-  const rows=[[0,0.033,0],[0.22,0.030,0.010],[0.45,0.025,0.032],[0.68,0.019,0.070],[0.87,0.011,0.12],[1,0.002,0.17]];
+  const rows=[[0,0.031,0],[0.2,0.028,0.012],[0.42,0.023,0.04],[0.65,0.016,0.085],[0.85,0.008,0.145],[1,0.001,0.21]];
   const pos=[],uv=[],idx=[];
   rows.forEach(function(r,i){
     pos.push(-r[1],r[0],r[2], r[1],r[0],r[2]);
@@ -990,21 +997,24 @@ function bladeGeometry(){
 function buildGrass(){
   if(grassMesh){fieldGroup.remove(grassMesh);grassMesh.geometry.dispose();grassMesh.material.dispose()}
   const q=state.quality;
-  const inCount=[15000,38000,68000][q]||38000;
-  const outCount=[8000,15000,26000][q]||15000;
+  const inCount=[20000,48000,82000][q]||48000;
+  const outCount=[8000,12000,20000][q]||12000;
   const total=inCount+outCount;
   const offsets=new Float32Array(total*3),scales=new Float32Array(total),
         rots=new Float32Array(total),mixes=new Float32Array(total),inPlot=new Float32Array(total);
   const half=PLOT_SIZE/2;
   let n=0;
   /* 地块内：网格抖动分布，避开补给车 */
-  const side=Math.ceil(Math.sqrt(inCount));
-  for(let gz=0;gz<side&&n<inCount;gz++)for(let gx=0;gx<side&&n<inCount;gx++){
-    const x=-half+(gx+0.5)/side*PLOT_SIZE+(hash(gx*131+gz*17)-0.5)*0.9;
-    const z=-half+(gz+0.5)/side*PLOT_SIZE+(hash(gx*57+gz*149)-0.5)*0.9;
+  const perCluster=6,clusters=Math.ceil(inCount/perCluster);
+  const side=Math.ceil(Math.sqrt(clusters));
+  for(let gz=0;gz<side&&n<inCount;gz++)for(let gx=0;gx<side&&n<inCount;gx++)for(let cb=0;cb<perCluster&&n<inCount;cb++){
+    const cx0=-half+(gx+0.5)/side*PLOT_SIZE+(hash(gx*131+gz*17)-0.5)*1.1;
+    const cz0=-half+(gz+0.5)/side*PLOT_SIZE+(hash(gx*57+gz*149)-0.5)*1.1;
+    const ca=hash(n*13+5)*Math.PI*2,cr=Math.pow(hash(n*17+9),0.6)*0.42;
+    const x=cx0+Math.cos(ca)*cr,z=cz0+Math.sin(ca)*cr;
     if(Math.hypot(x-CART.x,z-CART.z)<4.6)continue;
     offsets[n*3]=x;offsets[n*3+1]=fieldH(x,z)-0.03;offsets[n*3+2]=z;
-    scales[n]=0.55+hash(n*3+1)*0.48;rots[n]=hash(n*3+2)*Math.PI;
+    scales[n]=0.72+hash(n*3+1)*0.55;rots[n]=hash(n*3+2)*Math.PI;
     mixes[n]=hash(n*3+3);inPlot[n]=1;n++;
   }
   /* 地块外草原 */
@@ -1036,8 +1046,9 @@ function buildGrass(){
       " vec2 cuv=(aOffset.xz+"+half.toFixed(1)+")/"+PLOT_SIZE.toFixed(1)+";",
       " float clear=aInPlot>0.5?texture2D(uClear,cuv).r:0.0;",
       " vClear=clear;",
-      " float h=aScale*mix(1.0,0.14,clear);",
-      " vec3 p=position;p.x*=(0.7+fract(aMix*7.31)*0.85)*(1.0+clear*0.9);p.y*=h;p.z*=h;",
+      " float clearC=smoothstep(0.04,0.88,clear);",
+      " float h=aScale*mix(1.0,0.018,clearC);",
+      " vec3 p=position;p.x*=(0.65+fract(aMix*7.31)*0.8)*(1.0-clearC*0.6);p.y*=h;p.z*=h;",
       " float c=cos(aRot),s=sin(aRot);",
       " p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);",
       " vec3 world=aOffset+p;",
@@ -1070,8 +1081,8 @@ function buildGrass(){
       " if(vMix>0.962&&vMix<=0.996&&vY>0.8)col=mix(col,vec3(0.98,0.62,0.78),smoothstep(0.8,1.0,vY)*0.85);",
       " col*=0.78+0.44*(1.0-abs(vUx-0.5)*2.0);",
       " col*=0.9+vMix*0.34;",
-      " col=mix(col,vec3(0.62,0.72,0.34),vClear*0.55);",
-      " col*=mix(0.64,1.16,vY)*vShade;",
+      " col=mix(col,vec3(0.55,0.58,0.3),smoothstep(0.04,0.88,vClear)*0.8);",
+      " col*=mix(0.74,1.3,vY*vY)*vShade;",
       " float f=smoothstep(uFogNear,uFogFar,vDist);",
       " col=mix(col,uFogColor,f);",
       " gl_FragColor=vec4(col,1.0);",
@@ -1120,7 +1131,7 @@ function buildFieldScene(){
       .replace("#include <map_fragment>",[
         "vec4 sampledDiffuseColor=texture2D(map,vUv);",
         "vec2 cuv2=(vWPos.xz+"+(PLOT_SIZE/2).toFixed(1)+")/"+PLOT_SIZE.toFixed(1)+";",
-        "float clearF=smoothstep(0.12,0.72,texture2D(uClear,cuv2).r);",
+        "float clearF=smoothstep(0.06,0.62,texture2D(uClear,cuv2).r);",
         "vec4 mowedColor=texture2D(uMowed,vUv);",
         "diffuseColor*=mix(sampledDiffuseColor,mowedColor,clearF);"
       ].join("\n"));
@@ -1235,8 +1246,8 @@ function buildFieldScene(){
   }
   const aGeo=new THREE.BufferGeometry();
   aGeo.setAttribute("position",new THREE.BufferAttribute(apos,3));
-  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.3,
-    transparent:true,opacity:0.34,depthWrite:false}));
+  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.17,
+    transparent:true,opacity:0.22,depthWrite:false}));
   fieldGroup.add(ambientPts);
   /* 鸟群 */
   for(let i=0;i<9;i++){
@@ -2657,7 +2668,7 @@ function updateTiles(dt){
   let changed=false;
   for(let i=0;i<GRID*GRID;i++){
     const target=arr[i];
-    tileDisp.arr[i]+=(target-tileDisp.arr[i])*Math.min(1,dt*2.8);
+    tileDisp.arr[i]+=(target-tileDisp.arr[i])*Math.min(1,dt*7);
     if(Math.abs(target-tileDisp.arr[i])<0.05)tileDisp.arr[i]=target;
     if(Math.abs(target-tileDisp.arr[i])>0.01)changed=true;
   }
@@ -3045,7 +3056,7 @@ refreshTitle();
 /* ================= 玩法 ================= */
 const $=id=>document.getElementById(id);
 let fatigue=0,mowing=false,keys={},joyVec={x:0,y:0},ctxAction=null,floatAcc=0,coinSfxT=0,alarmT=0,saveT=0;
-let combo=0,comboTimer=0,tapSwing=0,tapFloatAcc=0,lastTapAt=0;
+let combo=0,comboTimer=0,comboDecayAcc=0,tapSwing=0,tapFloatAcc=0,lastTapAt=0,emptyHintT=0,fatiguePauseUntil=0;
 function toast(msg,ms){
   const el=$("toast");el.innerHTML=msg;el.style.opacity=1;
   clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.opacity=0,ms||2600);
@@ -3068,11 +3079,24 @@ function comboMul(){return 1+Math.min(combo,50)*0.012}
 function showCombo(){
   const el=$("combo");
   if(combo>=3){
-    el.querySelector(".n").textContent=combo;
+    el.querySelector(".n").textContent=Math.floor(combo);
     el.querySelector(".w").textContent=combo>=30?"连击 · 狂暴！":combo>=15?"连击 · 火热":"连击";
     el.style.opacity=1;
     el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   }else el.style.opacity=0;
+}
+function grassRemainingAt(cx,cz,radius){
+  const cell=PLOT_SIZE/GRID,half=PLOT_SIZE/2,arr=patchArr(state.plot);
+  let sum=0,wsum=0;
+  const gx0=Math.max(0,Math.floor((cx-radius+half)/cell)),gx1=Math.min(GRID-1,Math.floor((cx+radius+half)/cell));
+  const gz0=Math.max(0,Math.floor((cz-radius+half)/cell)),gz1=Math.min(GRID-1,Math.floor((cz+radius+half)/cell));
+  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){
+    const px=-half+(gx+0.5)*cell,pz=-half+(gz+0.5)*cell;
+    const d=Math.hypot(px-cx,pz-cz);if(d>radius+cell*0.5)continue;
+    const w=Math.max(0.15,1-d/(radius+cell*0.5));
+    sum+=(100-arr[gz*GRID+gx])*w;wsum+=w;
+  }
+  return wsum?sum/wsum:0; /* 0=割光 100=满草 */
 }
 function tapMow(){
   if(window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex")return;
@@ -3080,17 +3104,16 @@ function tapMow(){
   const now=performance.now();
   if(now-lastTapAt<45)return; /* 防误触双发 */
   lastTapAt=now;
-  combo=Math.min(99,combo+1);comboTimer=2.2;tapSwing=1;
-  showCombo();
-  if(navigator.vibrate)try{navigator.vibrate(combo>=20?18:9)}catch(e){}
-  const pitch=520+Math.min(combo,40)*16;
-  noiseBurst(0.07,0.1,2400+Math.min(combo,40)*40);
-  beep(pitch,pitch*1.5,0.07,"triangle",0.045);
+  tapSwing=1; /* 空挥也播动画，但不叠连击 */
   if(state.loc!=="field"){
     /* 农场：连点打包 */
     let nearHay=null;
     for(const n of HAY_NODES)if(Math.hypot(player.x-n.x,player.z-n.z)<7.5)nearHay=n;
     if(nearHay){
+      combo=Math.min(99,Math.floor(combo)+1);comboTimer=2.2;comboDecayAcc=0;showCombo();
+      if(navigator.vibrate)try{navigator.vibrate(combo>=20?18:9)}catch(e){}
+      noiseBurst(0.07,0.1,2400+Math.min(combo,40)*40);
+      beep(520+Math.min(combo,40)*16,(520+Math.min(combo,40)*16)*1.5,0.07,"triangle",0.045);
       baleAcc+=0.36*(1+state.auto.breaker*0.12)*comboMul();
       SFX.bale();
       for(let i=0;i<10;i++)
@@ -3107,14 +3130,30 @@ function tapMow(){
     if(now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
     SFX.deny();return;
   }
+  const aim=aimGroundPoint();
+  const radius=mowRadius()*(1+Math.min(combo,40)*0.004);
+  if(grassRemainingAt(aim.x,aim.z,radius)<2.5){
+    /* 空挥：不叠连击、不暴击、不扣能量/体力、不出 +0 */
+    comboTimer=Math.min(comboTimer,0.55);
+    fatiguePauseUntil=now+1200;
+    noiseBurst(0.05,0.045,1500);
+    beep(300,240,0.06,"triangle",0.025);
+    if(now-emptyHintT>2600){toast("🌿 这里已经割光了，往有草的地方走几步再连点",2200);emptyHintT=now}
+    return;
+  }
+  combo=Math.min(99,Math.floor(combo)+1);comboTimer=2.2;comboDecayAcc=0;showCombo();
+  if(navigator.vibrate)try{navigator.vibrate(combo>=20?18:9)}catch(e){}
+  noiseBurst(0.07,0.1,2400+Math.min(combo,40)*40);
+  beep(520+Math.min(combo,40)*16,(520+Math.min(combo,40)*16)*1.5,0.07,"triangle",0.045);
   const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
   state.energy=Math.max(0,state.energy-flow*0.3);
   state.stats.mowTime+=0.3;
   const crit=Math.random()<Math.min(0.15,0.07+combo*0.0016);
-  const aim=aimGroundPoint();
-  const radius=mowRadius()*(1+Math.min(combo,40)*0.004);
   const before=state.coins;
-  clearAt(aim.x,aim.z,radius,mowDps(),0.34*comboMul()*(crit?3:1),false);
+  const hitHP=clearAt(aim.x,aim.z,radius,mowDps(),0.34*comboMul()*(crit?3:1),false);
+  /* Unharvest 式扩散：清理向外蔓延一圈波纹 */
+  clearAt(aim.x,aim.z,radius*1.5,mowDps()*0.3,0.34*comboMul()*(crit?3:1),false);
+  if(hitHP<=0){combo=Math.max(0,combo-1);showCombo();return}
   mowFX(aim,crit?0.55:0.34,now/1000);
   shakeAmp=Math.min(0.42,shakeAmp+(crit?0.16:0.055));
   if(crit){
@@ -3123,8 +3162,8 @@ function tapMow(){
     if(navigator.vibrate)try{navigator.vibrate(32)}catch(e){}
   }
   const gain=state.coins-before;
-  tapFloatAcc+=gain;
-  if(tapFloatAcc>=1||crit){
+  tapFloatAcc+=Math.max(0,gain);
+  if(tapFloatAcc>=1){
     floatNum("+"+fmt(tapFloatAcc)+" 金币",crit?"#ffd94d":"#fde68a",crit||combo>=20);
     tapFloatAcc=0;
   }
@@ -3526,8 +3565,11 @@ function frame(now){
   const modalOpen=window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex";
   if(combo>0){
     comboTimer-=dt;
-    if(comboTimer<=0){combo=Math.max(0,combo-dt*13);if(combo<3)showCombo();
-      else $("combo").querySelector(".n").textContent=Math.floor(combo)}
+    if(comboTimer<=0){
+      comboDecayAcc+=dt*13;
+      const dec=Math.floor(comboDecayAcc);
+      if(dec>0){comboDecayAcc-=dec;combo=Math.max(0,Math.floor(combo)-dec);showCombo()}
+    }
   }
   if(tapSwing>0)tapSwing=Math.max(0,tapSwing-dt*4.6);
   if(!modalOpen){
@@ -3553,18 +3595,19 @@ function frame(now){
     state.warehouse=Math.min(warehouseCap(),state.warehouse+warehouseSupply()*dt);
     if(state.loc==="field"){
       const nearCart=Math.hypot(player.x-CART.x,player.z-CART.z)<8.5;
-      fatigue+=fatigueRate()*dt*(nearCart?-2.4:1)*(plotFrac(state.plot)>0.7?0.75:1);
+      if(now>fatiguePauseUntil)fatigue+=fatigueRate()*dt*(nearCart?-2.4:1)*(plotFrac(state.plot)>0.7?0.75:1);
       fatigue=Math.max(0,fatigue);
       if(fatigue>78&&now-alarmT>900){SFX.alarm();alarmT=now}
       if(fatigue>=100){faintOut()}
-      if(mowing&&state.energy>0){
+      const holdAim=mowing?aimGroundPoint():null;
+      const holdHasGrass=holdAim&&grassRemainingAt(holdAim.x,holdAim.z,mowRadius())>=2.5;
+      if(mowing&&state.energy>0&&holdHasGrass){
         const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
         state.energy=Math.max(0,state.energy-flow*dt*0.55);
         state.stats.mowTime+=dt;
-        const aim=aimGroundPoint();
-        clearAt(aim.x,aim.z,mowRadius(),mowDps()*0.35,dt,false);
+        clearAt(holdAim.x,holdAim.z,mowRadius(),mowDps()*0.35,dt,false);
         mowSound(true);
-        mowFX(aim,dt*0.6,t);
+        mowFX(holdAim,dt*0.6,t);
       }else{
         mowSound(false);
         if(mowing&&state.energy<=0&&now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
