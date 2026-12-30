@@ -53,6 +53,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #cross:before{left:50%;top:0;width:2.5px;height:100%;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,100% 34%,0 34%,0 66%,100% 66%,100% 100%,0 100%)}
 #cross:after{top:50%;left:0;height:2.5px;width:100%;transform:translateY(-50%);clip-path:polygon(0 0,34% 0,34% 100%,0 100%,66% 0,100% 0,100% 100%,66% 100%)}
 #cross i{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#bef264;transform:translate(-50%,-50%);box-shadow:0 0 7px #84cc16}
+#combo{left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;opacity:0;
+ transition:opacity .25s;pointer-events:none}
+#combo .n{font-size:44px;font-weight:900;color:#fef08a;line-height:1;
+ text-shadow:0 3px 0 rgba(146,64,14,.9),0 8px 26px rgba(217,119,6,.65)}
+#combo .w{font-size:13px;font-weight:900;letter-spacing:.34em;color:#fff;
+ text-shadow:0 2px 8px rgba(20,50,10,.9)}
+#combo.pop .n{animation:combopop .18s ease}
+@keyframes combopop{0%{transform:scale(1.45) rotate(-3deg)}100%{transform:scale(1)}}
 #toast{left:50%;top:16%;transform:translateX(-50%);border:1.5px solid rgba(253,224,171,.75);color:#fffbeb;
  border-radius:16px;padding:11px 18px;font-size:15px;font-weight:800;text-align:center;opacity:0;transition:opacity .25s;
  max-width:88vw;line-height:1.55;box-shadow:0 12px 36px rgba(20,50,20,.5)}
@@ -100,8 +108,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 @keyframes spin{to{transform:rotate(360deg)}}
 #veil .big{font-size:31px;font-weight:900;letter-spacing:.05em;text-shadow:0 3px 16px rgba(0,0,0,.55)}
 #veil .sub{font-size:15px;opacity:.94;line-height:1.65}
-#rotate{position:fixed;inset:0;z-index:40;background:rgba(14,42,20,.95);display:none;align-items:center;
- justify-content:center;text-align:center;font-size:21px;font-weight:800;line-height:1.7;padding:30px}
+#rotate{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translateX(-50%);
+ z-index:40;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;
+ font-size:12.5px;font-weight:800;line-height:1.45;padding:7px 16px;border-radius:999px;white-space:nowrap;
+ color:#fef9c3;background:rgba(26,54,16,.72);border:1.5px solid rgba(254,249,195,.55);
+ box-shadow:0 8px 26px rgba(10,40,16,.45);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+ transition:opacity .6s ease}
 .modal{position:fixed;inset:0;z-index:15;background:rgba(8,28,14,.58);display:none;align-items:center;
  justify-content:center;padding:14px;backdrop-filter:blur(5px)}
 .panel{background:linear-gradient(165deg,#fffdf4,#fef9e7 42%,#f3f8e2);
@@ -201,6 +213,62 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   .closebar{padding:7px 12px calc(env(safe-area-inset-bottom,0px) + 8px)}
   .closebar button{padding:9px}
 }
+
+/* ===== 竖屏自适应（手机竖屏预览也能直接玩） ===== */
+@media (orientation:portrait){
+  #topbar{left:8px;right:8px;gap:5px}
+  .pill{padding:4px 8px;font-size:12.5px}
+  .pill small{font-size:8px}
+  #progwrap{min-width:0}
+  #proglabel{font-size:10px;letter-spacing:0}
+  #bars{top:calc(env(safe-area-inset-top,0px) + 54px);left:8px;width:min(168px,45vw)}
+  .bar-row{padding:4px 8px 5px;font-size:10.5px}
+  #shopbtn{right:8px;top:calc(env(safe-area-inset-top,0px) + 54px);padding:8px 11px;font-size:12.5px}
+  #travelbtn{right:8px;top:calc(env(safe-area-inset-top,0px) + 93px);padding:6px 10px;font-size:11.5px}
+  #plotbtn{right:8px;top:calc(env(safe-area-inset-top,0px) + 127px);padding:5px 10px;font-size:11px}
+  #objective{bottom:calc(env(safe-area-inset-bottom,0px) + 126px);max-width:82vw;font-size:11px;
+   white-space:normal;line-height:1.4;padding:5px 12px}
+  #toast{top:16.5%;font-size:12.5px;padding:7px 12px;max-width:78vw;line-height:1.5}
+  #combo{top:40%}
+  #combo .n{font-size:38px}
+  #bars{width:min(146px,40vw)}
+  .bar-row{font-size:9.5px;padding:3px 7px 4px}
+  .bar-bg{height:5.5px;margin-top:2px}
+  #topbar .pill{font-size:11.5px;padding:3px 7px}
+  #proglabel{font-size:9.5px}
+  #shopbtn{padding:7px 10px;font-size:12px}
+  #travelbtn{top:calc(env(safe-area-inset-top,0px) + 88px)}
+  #plotbtn{top:calc(env(safe-area-inset-top,0px) + 119px)}
+  #joy{left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+   width:98px;height:98px}
+  #mowbtn{right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+   width:94px;height:94px;font-size:15px}
+  #ctxbtn{right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);
+   padding:10px 13px;font-size:12.5px}
+  #title{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 26px)}
+  #title .logo{top:8%}
+  #title .kicker{font-size:11px;letter-spacing:.34em}
+  #title h1{font-size:min(15.5vw,84px)}
+  #title .tag{font-size:13px;letter-spacing:.08em;padding:0 10px;line-height:1.6}
+  #titleprog{max-width:92vw;text-align:center;line-height:1.55;font-size:12px}
+  #startbtn{padding:15px 52px;font-size:21px}
+  #title .rowbtns{flex-wrap:wrap;justify-content:center}
+  #title .hint{font-size:11.5px;margin-top:13px}
+  .modal{padding:8px}
+  .panel{width:98vw;max-height:97dvh;border-radius:17px}
+  .panel h2{padding:11px 14px 2px;font-size:17px}
+  .panel .sub{padding:0 14px 7px;font-size:11px}
+  .tabs{padding:0 10px 8px;gap:5px}
+  .tab{flex:1 1 30%;min-width:0;padding:7px 2px;font-size:12px}
+  #shopitems{padding:1px 10px 9px}
+  .item{gap:8px;padding:8px 9px}
+  .item .icon{width:41px;height:41px}
+  .item .icon svg{width:24px;height:24px}
+  .item .name{font-size:13.5px}
+  .item .desc{font-size:11px}
+  .buy{min-width:80px;padding:9px 7px;font-size:12.5px}
+  .closebar{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+}
 </style>
 </head>
 <body>
@@ -224,6 +292,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </div>
 
 <div class="hud" id="cross"><i></i></div>
+<div class="hud" id="combo"><div class="n">0</div><div class="w">连击</div></div>
 <div class="hud glass" id="toast"></div>
 <div class="hud glass" id="objective"></div>
 
@@ -235,7 +304,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <button class="btn" id="mowbtn">割草</button>
 
 <div id="veil"><div class="ring"></div><div class="big" id="veilbig">🚜 出发去草原…</div><div class="sub" id="veilsub"></div></div>
-<div id="rotate">📱 请把手机横过来玩<br><span style="font-size:14px;opacity:.85">横屏视野更大，割草更爽</span></div>
+<div id="rotate">📱 竖屏也能玩 · 横屏视野更大</div>
 
 <div id="title">
   <div class="logo">
@@ -250,7 +319,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
     <button id="titlequality">画质：中</button>
     <button id="titlehelp">玩法说明</button>
   </div>
-  <div class="hint">左摇杆走路 · 拖动屏幕转头 · 按住右下角割草<br>回补给车充能休息 · 回农场打包干草升级 · 60 个地块割完就是草原之王</div>
+  <div class="hint">左摇杆走路 · 拖动屏幕转头 · 连点屏幕或右下角按钮割草<br>回补给车充能休息 · 回农场打包干草升级 · 60 个地块割完就是草原之王</div>
 </div>
 
 <div class="modal" id="shopmodal">
@@ -512,6 +581,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(68,1,0.1,1600);
+let baseFov=68;
 camera.rotation.order="YXZ";
 scene.add(camera);
 const camLight=new THREE.PointLight(0xfff4dc,0.5,7);camLight.position.set(0,0.3,0.4);camera.add(camLight);
@@ -687,6 +757,24 @@ const leafTex=canvasTex(256,256,(g,w,h)=>{
   }
 });
 leafTex.encoding=THREE.sRGBEncoding;
+/* 树冠纹理（不透明底 + 层叠叶片，乘实例色） */
+const canopyTex=canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle="#7fae56";g.fillRect(0,0,w,h);
+  for(let i=0;i<900;i++){
+    const x=hash(i+51)*w,y=hash(i+351)*h,sz=6+hash(i+651)*15;
+    g.save();g.translate(x,y);g.rotate(hash(i+951)*Math.PI);
+    g.fillStyle=["rgba(58,128,40,0.9)","rgba(96,172,60,0.9)","rgba(140,205,92,0.85)","rgba(44,104,34,0.9)","rgba(178,228,130,0.8)"][i%5];
+    g.beginPath();g.ellipse(0,0,sz,sz*0.5,0,0,7);g.fill();
+    g.strokeStyle="rgba(230,255,205,0.35)";g.lineWidth=1;
+    g.beginPath();g.moveTo(-sz,0);g.lineTo(sz,0);g.stroke();
+    g.restore();
+  }
+  for(let i=0;i<130;i++){ /* 高光叶尖 */
+    g.fillStyle="rgba(240,255,215,0.5)";
+    g.beginPath();g.ellipse(hash(i+77)*w,hash(i+377)*h,3.4,1.8,hash(i)*3,0,7);g.fill();
+  }
+},1);
+canopyTex.encoding=THREE.sRGBEncoding;
 /* 花朵贴图 */
 function flowerTexDraw(petal,center){return function(g,w,h){
   g.clearRect(0,0,w,h);
@@ -726,6 +814,16 @@ const cloudTex=canvasTex(256,160,(g,w,h)=>{
   const shade=g.createLinearGradient(0,70,0,150);
   shade.addColorStop(0,"rgba(160,190,220,0)");shade.addColorStop(1,"rgba(150,185,220,0.34)");
   g.fillStyle=shade;g.fillRect(0,70,w,80);
+  g.globalCompositeOperation="destination-out";
+  const eg=g.createLinearGradient(0,0,0,h);
+  eg.addColorStop(0,"rgba(0,0,0,1)");eg.addColorStop(0.22,"rgba(0,0,0,0)");
+  eg.addColorStop(0.78,"rgba(0,0,0,0)");eg.addColorStop(1,"rgba(0,0,0,1)");
+  g.fillStyle=eg;g.fillRect(0,0,w,h);
+  const eg2=g.createLinearGradient(0,0,w,0);
+  eg2.addColorStop(0,"rgba(0,0,0,1)");eg2.addColorStop(0.18,"rgba(0,0,0,0)");
+  eg2.addColorStop(0.82,"rgba(0,0,0,0)");eg2.addColorStop(1,"rgba(0,0,0,1)");
+  g.fillStyle=eg2;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation="source-over";
 });
 function glowTexture(inner,outer){
   return canvasTex(128,128,(g,w,h)=>{
@@ -875,12 +973,13 @@ const grassUniforms={
 };
 let grassMesh=null;
 function bladeGeometry(){
-  const rows=[[0,0.095],[0.34,0.082],[0.68,0.056],[1,0.006]];
+  /* 细长弯曲叶片：6 段，宽度收窄，顶端自然弯垂 */
+  const rows=[[0,0.033,0],[0.22,0.030,0.010],[0.45,0.025,0.032],[0.68,0.019,0.070],[0.87,0.011,0.12],[1,0.002,0.17]];
   const pos=[],uv=[],idx=[];
   rows.forEach(function(r,i){
-    pos.push(-r[1],r[0],0, r[1],r[0],0);
+    pos.push(-r[1],r[0],r[2], r[1],r[0],r[2]);
     uv.push(0,r[0], 1,r[0]);
-    if(i<3){const a=i*2;idx.push(a,a+1,a+2, a+1,a+3,a+2)}
+    if(i<rows.length-1){const a=i*2;idx.push(a,a+1,a+2, a+1,a+3,a+2)}
   });
   const g=new THREE.InstancedBufferGeometry();
   g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
@@ -891,8 +990,8 @@ function bladeGeometry(){
 function buildGrass(){
   if(grassMesh){fieldGroup.remove(grassMesh);grassMesh.geometry.dispose();grassMesh.material.dispose()}
   const q=state.quality;
-  const inCount=[9000,24000,46000][q]||24000;
-  const outCount=[5000,11000,20000][q]||11000;
+  const inCount=[15000,38000,68000][q]||38000;
+  const outCount=[8000,15000,26000][q]||15000;
   const total=inCount+outCount;
   const offsets=new Float32Array(total*3),scales=new Float32Array(total),
         rots=new Float32Array(total),mixes=new Float32Array(total),inPlot=new Float32Array(total);
@@ -905,7 +1004,7 @@ function buildGrass(){
     const z=-half+(gz+0.5)/side*PLOT_SIZE+(hash(gx*57+gz*149)-0.5)*0.9;
     if(Math.hypot(x-CART.x,z-CART.z)<4.6)continue;
     offsets[n*3]=x;offsets[n*3+1]=fieldH(x,z)-0.03;offsets[n*3+2]=z;
-    scales[n]=0.82+hash(n*3+1)*0.62;rots[n]=hash(n*3+2)*Math.PI;
+    scales[n]=0.55+hash(n*3+1)*0.48;rots[n]=hash(n*3+2)*Math.PI;
     mixes[n]=hash(n*3+3);inPlot[n]=1;n++;
   }
   /* 地块外草原 */
@@ -916,7 +1015,7 @@ function buildGrass(){
     const x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(Math.abs(x)<half+1.5&&Math.abs(z)<half+1.5)continue;
     offsets[n*3]=x;offsets[n*3+1]=fieldH(x,z)-0.03;offsets[n*3+2]=z;
-    scales[n]=(0.9+hash(n*3+1)*0.7)*(r>120?1.5:1);rots[n]=hash(n*3+2)*Math.PI;
+    scales[n]=(0.75+hash(n*3+1)*0.65)*(r>120?1.6:1);rots[n]=hash(n*3+2)*Math.PI;
     mixes[n]=hash(n*3+3);inPlot[n]=0;n++;
   }
   const geo=bladeGeometry();
@@ -931,16 +1030,16 @@ function buildGrass(){
     vertexShader:[
       "attribute vec3 aOffset;attribute float aScale;attribute float aRot;attribute float aMix;attribute float aInPlot;",
       "uniform float uTime;uniform vec3 uPlayer;uniform vec4 uMow;uniform sampler2D uClear;",
-      "varying float vY;varying float vMix;varying float vClear;varying float vDist;varying float vShade;",
+      "varying float vY;varying float vMix;varying float vClear;varying float vDist;varying float vShade;varying float vUx;",
       "void main(){",
-      " vY=uv.y;vMix=aMix;",
+      " vY=uv.y;vMix=aMix;vUx=uv.x;",
       " vec2 cuv=(aOffset.xz+"+half.toFixed(1)+")/"+PLOT_SIZE.toFixed(1)+";",
       " float clear=aInPlot>0.5?texture2D(uClear,cuv).r:0.0;",
       " vClear=clear;",
       " float h=aScale*mix(1.0,0.14,clear);",
-      " vec3 p=position;p.x*=1.0+clear*0.7;p.y*=h;",
+      " vec3 p=position;p.x*=(0.7+fract(aMix*7.31)*0.85)*(1.0+clear*0.9);p.y*=h;p.z*=h;",
       " float c=cos(aRot),s=sin(aRot);",
-      " p=vec3(p.x*c,p.y,-p.x*s);",
+      " p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);",
       " vec3 world=aOffset+p;",
       " float bend=uv.y*uv.y;",
       " float wind=sin(uTime*1.7+aOffset.x*0.32+aOffset.z*0.24)*0.5+sin(uTime*3.1+aOffset.x*0.9)*0.22;",
@@ -961,11 +1060,15 @@ function buildGrass(){
     fragmentShader:[
       "uniform vec3 uDark;uniform vec3 uMid;uniform vec3 uTip;",
       "uniform vec3 uFogColor;uniform float uFogNear;uniform float uFogFar;",
-      "varying float vY;varying float vMix;varying float vClear;varying float vDist;varying float vShade;",
+      "varying float vY;varying float vMix;varying float vClear;varying float vDist;varying float vShade;varying float vUx;",
       "void main(){",
       " vec3 col=mix(uDark,uMid,smoothstep(0.0,0.55,vY));",
+      " if(vMix<0.16)col=mix(col,vec3(0.62,0.78,0.22),0.42);",
+      " else if(vMix>0.88&&vMix<=0.96)col=mix(col,vec3(0.16,0.42,0.14),0.45);",
     " if(vMix>0.996)col=mix(vec3(0.85,0.58,0.08),vec3(1.0,0.86,0.3),vY);",
       " col=mix(col,uTip,smoothstep(0.5,1.0,vY));",
+      " if(vMix>0.962&&vMix<=0.996&&vY>0.8)col=mix(col,vec3(0.98,0.62,0.78),smoothstep(0.8,1.0,vY)*0.85);",
+      " col*=0.78+0.44*(1.0-abs(vUx-0.5)*2.0);",
       " col*=0.9+vMix*0.34;",
       " col=mix(col,vec3(0.62,0.72,0.34),vClear*0.55);",
       " col*=mix(0.64,1.16,vY)*vShade;",
@@ -1002,9 +1105,9 @@ function buildFieldScene(){
   for(let i=0;i<pp.count;i++)pp.setY(i,fieldH(pp.getX(i),pp.getZ(i))+0.02);
   pg.computeVertexNormals();
   const groundTex=grassGroundTex.clone();groundTex.needsUpdate=true;
-  groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(19,19);
+  groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(34,34);groundTex.anisotropy=8;
   const mowed=mowedTex.clone();mowed.needsUpdate=true;
-  mowed.wrapS=mowed.wrapT=THREE.RepeatWrapping;mowed.repeat.set(19,19);
+  mowed.wrapS=mowed.wrapT=THREE.RepeatWrapping;mowed.repeat.set(34,34);mowed.anisotropy=8;
   plotGroundMat=new THREE.MeshStandardMaterial({map:groundTex,roughness:0.96});
   plotGroundMat.onBeforeCompile=function(sh){
     sh.uniforms.uClear={value:clearTex};
@@ -1124,16 +1227,16 @@ function buildFieldScene(){
     anim.floaters.push({obj:duck,y:0.32,phase:i*2.2,spin:0});
   }
   /* 环境粒子（花瓣/落叶/雪） */
-  const N=420;ambientData=new Float32Array(N*4);
+  const N=150;ambientData=new Float32Array(N*4);
   const apos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
-    ambientData[i*4]=(hash(i+501)-0.5)*170;ambientData[i*4+1]=hash(i+900)*24;
-    ambientData[i*4+2]=(hash(i+1300)-0.5)*170;ambientData[i*4+3]=0.5+hash(i+1700)*1.1;
+    ambientData[i*4]=(hash(i+501)-0.5)*170;ambientData[i*4+1]=hash(i+900)*9;
+    ambientData[i*4+2]=(hash(i+1300)-0.5)*170;ambientData[i*4+3]=0.35+hash(i+1700)*0.7;
   }
   const aGeo=new THREE.BufferGeometry();
   aGeo.setAttribute("position",new THREE.BufferAttribute(apos,3));
-  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.85,
-    transparent:true,opacity:0.8,depthWrite:false}));
+  ambientPts=new THREE.Points(aGeo,new THREE.PointsMaterial({map:softTex,color:0xfff2f8,size:0.3,
+    transparent:true,opacity:0.34,depthWrite:false}));
   fieldGroup.add(ambientPts);
   /* 鸟群 */
   for(let i=0;i<9;i++){
@@ -1264,7 +1367,7 @@ function buildTrees(parent,positions,regionIdx){
     return;
   }
   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34,0.62,4.6,9),trunkMat,positions.length);
-  const canopyMat=new THREE.MeshStandardMaterial({roughness:0.92,flatShading:true});
+  const canopyMat=new THREE.MeshStandardMaterial({map:canopyTex,roughness:0.92,flatShading:true});
   const blobsPerTree=regionIdx===3?3:4;
   const canopies=new THREE.InstancedMesh(canopyGeometry(regionIdx*77+5),canopyMat,positions.length*blobsPerTree);
   const baseCol=new THREE.Color(REGIONS[regionIdx].tree);
@@ -1294,7 +1397,7 @@ function buildTrees(parent,positions,regionIdx){
         const r=(k===0?3.1:2.25)*s*(0.9+hash(bn+7)*0.3);
         dummy.scale.set(r,r*0.88,r);dummy.updateMatrix();
         canopies.setMatrixAt(bn,dummy.matrix);
-        col.copy(baseCol).offsetHSL((hash(bn+11)-0.5)*0.03,(hash(bn+13)-0.5)*0.1,(hash(bn+17)-0.5)*0.09);
+        col.copy(baseCol).offsetHSL((hash(bn+11)-0.5)*0.035,(hash(bn+13)-0.5)*0.1,0.16+(hash(bn+17)-0.5)*0.1);
         canopies.setColorAt(bn,col);bn++;
       }
     }
@@ -1358,7 +1461,7 @@ function buildRegionDecor(){
     rocks.setMatrixAt(i,dummy.matrix);
   }
   rocks.castShadow=true;rocks.receiveShadow=true;regionDecor.add(rocks);
-  const bushMat=new THREE.MeshStandardMaterial({roughness:0.94,flatShading:true});
+  const bushMat=new THREE.MeshStandardMaterial({map:canopyTex,roughness:0.94,flatShading:true});
   const bushes=new THREE.InstancedMesh(canopyGeometry(913),bushMat,110);
   const bushCol=new THREE.Color(region.tree);
   for(let i=0;i<110;i++){
@@ -1370,10 +1473,40 @@ function buildRegionDecor(){
     const s=0.9+hash(i+6)*1.5;
     dummy.scale.set(s,s*0.72,s);dummy.updateMatrix();
     bushes.setMatrixAt(i,dummy.matrix);
-    col.copy(bushCol).offsetHSL((hash(i+9)-0.5)*0.04,0,(hash(i+13)-0.5)*0.14);
+    col.copy(bushCol).offsetHSL((hash(i+9)-0.5)*0.04,0,0.14+(hash(i+13)-0.5)*0.14);
     bushes.setColorAt(i,col);
   }
   bushes.castShadow=true;bushes.receiveShadow=true;regionDecor.add(bushes);
+  /* 蘑菇 + 三叶草丛点缀 */
+  const shroomCap=new THREE.InstancedMesh(new THREE.ConeGeometry(0.34,0.3,10),
+    new THREE.MeshStandardMaterial({roughness:0.6}),70);
+  const shroomStem=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.13,0.34,8),
+    mat(0xf3ead8,0.8),70);
+  for(let i=0;i<70;i++){
+    const a=hash(i*83+regionIdx)*Math.PI*2,r=41+hash(i*89)*60;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r,y=fieldH(x,z),sc=0.7+hash(i+5)*1.1;
+    dummy.position.set(x,y+0.17*sc,z);dummy.rotation.set(0,hash(i)*3,0);
+    dummy.scale.setScalar(sc);dummy.updateMatrix();shroomStem.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(x,y+0.42*sc,z);dummy.updateMatrix();shroomCap.setMatrixAt(i,dummy.matrix);
+    col.setHex([0xd64541,0xe8843c,0xb565d8,0xe8e3d5][i%4]);
+    shroomCap.setColorAt(i,col);
+  }
+  shroomCap.castShadow=true;regionDecor.add(shroomCap);regionDecor.add(shroomStem);
+  /* 果树果子（草原/花海） */
+  if(regionIdx===0||regionIdx===1){
+    const fruits=new THREE.InstancedMesh(new THREE.SphereGeometry(0.21,10,8),
+      new THREE.MeshStandardMaterial({roughness:0.35}),260);
+    for(let i=0;i<260;i++){
+      const tp=treePos[Math.floor(hash(i*97)*treePos.length)]||[60,60];
+      const a=hash(i*101)*Math.PI*2,rr=1.6+hash(i*103)*2.4;
+      const x=tp[0]+Math.cos(a)*rr,z=tp[1]+Math.sin(a)*rr;
+      dummy.position.set(x,fieldH(tp[0],tp[1])+4.6+hash(i*107)*2.6,z);
+      dummy.rotation.set(0,0,0);dummy.scale.setScalar(0.8+hash(i+3)*0.6);
+      dummy.updateMatrix();fruits.setMatrixAt(i,dummy.matrix);
+      col.setHex([0xe23b3b,0xf59e0b,0xf472b6][i%3]);fruits.setColorAt(i,col);
+    }
+    regionDecor.add(fruits);
+  }
   /* 干草捆点缀 */
   for(let i=0;i<9;i++){
     const a=hash(i*59+regionIdx)*Math.PI*2,r=52+hash(i*61)*66;
@@ -1429,8 +1562,8 @@ function applyRegionPalette(regionIdx){
   if(ambientPts){
     ambientPts.material.color.setHex(region.particle==="snow"?0xffffff:
       region.particle==="leaf"?0xa8e063:region.particle==="cloud"?0xffffff:0xffd6ec);
-    ambientPts.material.opacity=region.particle==="snow"?0.95:0.75;
-    ambientPts.material.size=region.particle==="snow"?0.7:0.9;
+    ambientPts.material.opacity=region.particle==="snow"?0.9:0.32;
+    ambientPts.material.size=region.particle==="snow"?0.55:0.3;
   }
   drawPlotSign();
 }
@@ -2134,7 +2267,7 @@ function celebrationFlash(){
 }
 let shakeAmp=0;
 const aimRing=new THREE.Mesh(new THREE.RingGeometry(0.955,1,56),
-  new THREE.MeshBasicMaterial({color:0xfff6b0,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  new THREE.MeshBasicMaterial({color:0xfff6b0,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
 aimRing.rotation.x=-Math.PI/2;aimRing.visible=false;aimRing.frustumCulled=false;scene.add(aimRing);
 const aimDot=new THREE.Mesh(new THREE.CircleGeometry(0.16,20),
   new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -2199,7 +2332,7 @@ const RARITY=[0x9aa7b5,0x4ade80,0x4ade80,0x38bdf8,0x38bdf8,0xa855f7,0xa855f7,0xf
 let gunGroup=null,gunTier=-1,gunTankWater=null,gunCore=null,gunSpin=null,pickGroup=null,dashGroup=null,dashVehicle=-1;
 function gloveHand(parent,x,y,z,ry){
   const glove=mat(0xf59e0b,0.62,0.08),sleeve=mat(0x3f6212,0.7,0.05);
-  const hand=sph(parent,0.105,glove,x,y,z);hand.scale.set(0.95,1.12,1.28);
+  const hand=sph(parent,0.088,glove,x,y,z);hand.scale.set(0.95,1.12,1.28);
   hand.rotation.y=ry||0;
   for(let fi=0;fi<3;fi++){
     const finger=cyl(parent,0.031,0.031,0.15,glove,x-0.085,y-0.045-fi*0.055,z+0.02,8);
@@ -2217,16 +2350,21 @@ function buildGun(tier){
         grip=mat(0x1e241a,0.74,0.15),green=mat(0x4d7c0f,0.42,0.3),cream=mat(0xf7f0dc,0.5,0.2);
   if(tier===0){ /* 徒手拔草：手 + 草丛 */
     gloveHand(gunGroup,0.02,-0.1,0.05,-0.4);
-    for(let i=0;i<15;i++){
-      const blade=coneM(gunGroup,0.022,0.42+hash(i)*0.3,mat(i%2?0x57b52e:0x84cc16,0.85),
-        (hash(i+3)-0.5)*0.17,0.1+hash(i+7)*0.14,-0.1+(hash(i+11)-0.5)*0.14,5);
-      blade.rotation.z=(hash(i+13)-0.5)*0.85;blade.rotation.x=(hash(i+17)-0.5)*0.6;
+    for(let i=0;i<22;i++){
+      const bl=0.3+hash(i)*0.24;
+      const blade=box(gunGroup,0.011,bl,0.005,mat(i%3?0x3d8f24:0x65a30d,0.85),
+        (hash(i+3)-0.5)*0.17,0.08+bl*0.32,-0.1+(hash(i+11)-0.5)*0.14);
+      blade.rotation.z=(hash(i+13)-0.5)*0.9;blade.rotation.x=(hash(i+17)-0.5)*0.65;
     }
     const dirt=sph(gunGroup,0.11,mat(0x6b4a2a,0.95),0,-0.02,-0.1);dirt.scale.y=0.75;
   }else if(tier===1){ /* 园艺剪刀 */
     for(const s of[-1,1]){
-      const blade=box(gunGroup,0.035,0.09,0.62,steel,s*0.045,0.02,-0.34);
+      const blade=box(gunGroup,0.028,0.085,0.66,steel,s*0.045,0.02,-0.36);
       blade.rotation.y=s*0.13;
+      const edgeStrip=box(gunGroup,0.03,0.02,0.6,mat(0xf2f8ff,0.12,0.95),s*0.045,-0.028,-0.36);
+      edgeStrip.rotation.y=s*0.13;
+      const spine=box(gunGroup,0.032,0.028,0.58,mat(0x8fa6b8,0.3,0.85),s*0.045,0.068,-0.34);
+      spine.rotation.y=s*0.13;
       const tip=coneM(gunGroup,0.045,0.24,steel,s*0.085,0.02,-0.75,8);
       tip.rotation.x=-Math.PI/2;tip.rotation.z=s*0.13;tip.scale.x=0.45;
       const handle=addMesh(gunGroup,new THREE.TorusGeometry(0.11,0.032,8,20),mat(0xdc2626,0.5,0.2),
@@ -2234,7 +2372,11 @@ function buildGun(tier){
       handle.rotation.y=Math.PI/2.4;handle.rotation.z=s*0.4;
       const shank=box(gunGroup,0.04,0.06,0.34,steel,s*0.07,-0.02,0.02);shank.rotation.y=-s*0.24;
     }
-    cyl(gunGroup,0.05,0.05,0.09,mat(0xf5b301,0.35,0.7),0,0.02,-0.05,12).rotation.z=Math.PI/2;
+    cyl(gunGroup,0.052,0.052,0.1,mat(0xf5b301,0.3,0.8),0,0.02,-0.05,14).rotation.z=Math.PI/2;
+    box(gunGroup,0.11,0.016,0.016,mat(0x6b4a12,0.4,0.7),0,0.02,-0.05);
+    box(gunGroup,0.11,0.016,0.016,mat(0x6b4a12,0.4,0.7),0,0.02,-0.05).rotation.x=Math.PI/2;
+    const spring=addMesh(gunGroup,new THREE.TorusGeometry(0.07,0.014,6,18),steel,0,-0.03,0.1);
+    spring.rotation.y=Math.PI/2;
     gloveHand(gunGroup,0.05,-0.2,0.3,-0.3);
     gunSpin={obj:gunGroup,scissor:true};
   }else if(tier===2){ /* 镰刀 */
@@ -2475,10 +2617,13 @@ function drawViewmodel(t,isMowing){
   const bobY=Math.sin(player.bob)*0.016,bobX=Math.cos(player.bob*0.5)*0.009;
   const vib=isMowing&&state.tool>=3?Math.sin(t*52)*0.006:0;
   const bp=gunGroup.userData.basePos||[0.4,-0.38,-0.92];
-  gunGroup.position.set(bp[0]+bobX,bp[1]+bobY-recoil*0.016+vib,bp[2]+recoil*0.05);
+  const tapPhase=tapSwing>0?Math.sin((1-tapSwing)*Math.PI):0;
+  gunGroup.position.set(bp[0]+bobX-tapPhase*0.09,bp[1]+bobY-recoil*0.016+vib+tapPhase*0.05,
+    bp[2]+recoil*0.05-tapPhase*0.16);
   let swingX=0,swingZ=0;
-  if(isMowing&&state.tool<=2){swingX=Math.sin(t*7.2)*0.34;swingZ=Math.cos(t*7.2)*0.22}
-  gunGroup.rotation.set(0.03+recoil*0.06+swingX,(gunGroup.userData.baseRotY||-0.62)+swingZ,0.06+swingZ*0.6);
+  if(isMowing&&state.tool<=2){swingX=Math.sin(t*7.2)*0.2;swingZ=Math.cos(t*7.2)*0.13}
+  gunGroup.rotation.set(0.03+recoil*0.06+swingX-tapPhase*0.95,
+    (gunGroup.userData.baseRotY||-0.62)+swingZ+tapPhase*0.55,0.06+swingZ*0.6-tapPhase*0.7);
   if(gunSpin&&isMowing){
     if(gunSpin.axis==="z")gunSpin.obj.rotation.z=t*46;
     else if(gunSpin.axis==="y")gunSpin.obj.rotation.y=t*30;
@@ -2493,7 +2638,7 @@ function drawViewmodel(t,isMowing){
   }
   if(gunGroup.userData.halo)gunGroup.userData.halo.rotation.z=t*1.8;
   if(pickGroup.visible){
-    const swing=mowing?Math.sin(t*7.5)*0.55:0;
+    const swing=(mowing?Math.sin(t*7.5)*0.3:0)+(tapSwing>0?Math.sin((1-tapSwing)*Math.PI)*0.9:0);
     pickGroup.rotation.set(0.1-swing,-0.45,-0.15-swing*0.4);
     pickGroup.position.y=-0.5+bobY;
   }
@@ -2607,10 +2752,10 @@ function updateAutomation(t,dt,onField){
 function updateCamera(t,dt){
   shakeAmp*=Math.exp(-dt*5.5);
   const shX=(Math.random()-0.5)*shakeAmp*0.14,shY=(Math.random()-0.5)*shakeAmp*0.14;
-  let fov=68,lift=0;
+  let fov=(typeof baseFov==="number"?baseFov:68),lift=0;
   if(window.__travelStart){
     const p=(performance.now()-window.__travelStart)/1500;
-    if(p<1){lift=Math.sin(p*Math.PI)*22;fov=68+15*Math.sin(p*Math.PI)}
+    if(p<1){lift=Math.sin(p*Math.PI)*22;fov+=15*Math.sin(p*Math.PI)}
     else window.__travelStart=0;
   }
   if(Math.abs(camera.fov-fov)>0.15){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -2672,7 +2817,7 @@ function drawFieldScene(t){
       if(kind==="snow")ambientData[i*4+1]-=ambientData[i*4+3]*dt*2.1;
       else ambientData[i*4+1]-=ambientData[i*4+3]*dt*0.75;
       ambientData[i*4]+=Math.sin(t*1.25+i)*dt*2.2+dt*1.1;
-      if(ambientData[i*4+1]<0.2){ambientData[i*4+1]=23;ambientData[i*4]=(hash(i+t)-0.5)*170;ambientData[i*4+2]=(hash(i+t+9)-0.5)*170}
+      if(ambientData[i*4+1]<0.2){ambientData[i*4+1]=8.5;ambientData[i*4]=(hash(i+t)-0.5)*170;ambientData[i*4+2]=(hash(i+t+9)-0.5)*170}
       if(ambientData[i*4]>92)ambientData[i*4]=-92;
       pos[i*3]=ambientData[i*4]+player.x*0.5;
       pos[i*3+1]=ambientData[i*4+1]+fieldH(ambientData[i*4],ambientData[i*4+2])*0.6;
@@ -2773,11 +2918,22 @@ function applyQuality(){
   buildGrass();
   resize();
 }
+let rotateHintShown=false,rotateHintTimer=0;
 function resize(){
   const w=window.innerWidth,h=window.innerHeight;W=w;H=h;
   renderer.setSize(w,h,false);
-  camera.aspect=w/h;camera.updateProjectionMatrix();
-  document.getElementById("rotate").style.display=(h>w*1.15)?"flex":"none";
+  camera.aspect=w/h;
+  const asp=w/h;
+  baseFov=asp>=1.25?68:(asp<=0.5?94:94-(asp-0.5)/0.75*26);
+  camera.fov=baseFov;camera.updateProjectionMatrix();
+  const rot=document.getElementById("rotate");
+  if(h>w&&!rotateHintShown){
+    rotateHintShown=true;
+    rot.style.display="flex";rot.style.opacity="1";
+    clearTimeout(rotateHintTimer);
+    rotateHintTimer=setTimeout(()=>{rot.style.opacity="0";
+      setTimeout(()=>{rot.style.display="none"},650)},4200);
+  }else if(h<=w){rot.style.display="none"}
 }
 window.addEventListener("resize",resize);
 
@@ -2852,7 +3008,7 @@ document.getElementById("startbtn").addEventListener("click",function(){
   document.getElementById("title").style.display="none";
   placeAtSpawn();updateHUD();
   if(state.totalCoins===0&&state.stats.playTime<5)
-    setTimeout(function(){toast("🌱 你只有一双手。按住右下角「割草」，对着长草拔！<br>赚到 60 金币就能买第一把剪刀。",5600)},500);
+    setTimeout(function(){toast("🌱 你只有一双手。连点屏幕或右下角按钮割草，点得越快连击越高！<br>赚到 60 金币就能买第一把剪刀。",5600)},500);
 });
 document.getElementById("titlesound").addEventListener("click",function(){
   state.sound=!state.sound;if(!state.sound)mowSound(false);refreshTitle();save();
@@ -2889,6 +3045,7 @@ refreshTitle();
 /* ================= 玩法 ================= */
 const $=id=>document.getElementById(id);
 let fatigue=0,mowing=false,keys={},joyVec={x:0,y:0},ctxAction=null,floatAcc=0,coinSfxT=0,alarmT=0,saveT=0;
+let combo=0,comboTimer=0,tapSwing=0,tapFloatAcc=0,lastTapAt=0;
 function toast(msg,ms){
   const el=$("toast");el.innerHTML=msg;el.style.opacity=1;
   clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.opacity=0,ms||2600);
@@ -2906,6 +3063,73 @@ function addCoins(n,show){
 function aimGroundPoint(){
   const dist=Math.max(4,Math.min(46,2.1/Math.max(0.06,Math.tan(-player.pitch+0.28))));
   return {x:player.x+Math.sin(player.yaw)*dist,z:player.z-Math.cos(player.yaw)*dist,dist};
+}
+function comboMul(){return 1+Math.min(combo,50)*0.012}
+function showCombo(){
+  const el=$("combo");
+  if(combo>=3){
+    el.querySelector(".n").textContent=combo;
+    el.querySelector(".w").textContent=combo>=30?"连击 · 狂暴！":combo>=15?"连击 · 火热":"连击";
+    el.style.opacity=1;
+    el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+  }else el.style.opacity=0;
+}
+function tapMow(){
+  if(window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex")return;
+  audio();
+  const now=performance.now();
+  if(now-lastTapAt<45)return; /* 防误触双发 */
+  lastTapAt=now;
+  combo=Math.min(99,combo+1);comboTimer=2.2;tapSwing=1;
+  showCombo();
+  if(navigator.vibrate)try{navigator.vibrate(combo>=20?18:9)}catch(e){}
+  const pitch=520+Math.min(combo,40)*16;
+  noiseBurst(0.07,0.1,2400+Math.min(combo,40)*40);
+  beep(pitch,pitch*1.5,0.07,"triangle",0.045);
+  if(state.loc!=="field"){
+    /* 农场：连点打包 */
+    let nearHay=null;
+    for(const n of HAY_NODES)if(Math.hypot(player.x-n.x,player.z-n.z)<7.5)nearHay=n;
+    if(nearHay){
+      baleAcc+=0.36*(1+state.auto.breaker*0.12)*comboMul();
+      SFX.bale();
+      for(let i=0;i<10;i++)
+        spawnParticle(nearHay.x,2,nearHay.z,(Math.random()-0.5)*5,3+Math.random()*3,(Math.random()-0.5)*5,0.7,"#fde68a",2.8,8);
+      if(baleAcc>=1.15){
+        baleAcc=0;
+        if(state.bales<8+state.suit.tank){state.bales++;state.stats.bales++;floatNum("🌾 +1 草捆","#fde68a",true)}
+        else toast("🌾 抱不下了，先把草捆送进仓库",2000);
+      }
+    }
+    return;
+  }
+  if(state.energy<=0){
+    if(now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
+    SFX.deny();return;
+  }
+  const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
+  state.energy=Math.max(0,state.energy-flow*0.3);
+  state.stats.mowTime+=0.3;
+  const crit=Math.random()<Math.min(0.15,0.07+combo*0.0016);
+  const aim=aimGroundPoint();
+  const radius=mowRadius()*(1+Math.min(combo,40)*0.004);
+  const before=state.coins;
+  clearAt(aim.x,aim.z,radius,mowDps(),0.34*comboMul()*(crit?3:1),false);
+  mowFX(aim,crit?0.55:0.34,now/1000);
+  shakeAmp=Math.min(0.42,shakeAmp+(crit?0.16:0.055));
+  if(crit){
+    floatNum("💥 暴击！","#ffd94d",true);
+    beep(980,1560,0.12,"triangle",0.09);
+    if(navigator.vibrate)try{navigator.vibrate(32)}catch(e){}
+  }
+  const gain=state.coins-before;
+  tapFloatAcc+=gain;
+  if(tapFloatAcc>=1||crit){
+    floatNum("+"+fmt(tapFloatAcc)+" 金币",crit?"#ffd94d":"#fde68a",crit||combo>=20);
+    tapFloatAcc=0;
+  }
+  floatAcc=0;
+  if(combo%3===0||crit)updateHUD();
 }
 function clearAt(cx,cz,radius,dps,dt,fromAuto){
   const cell=PLOT_SIZE/GRID,half=PLOT_SIZE/2,arr=patchArr(state.plot);
@@ -3215,27 +3439,28 @@ function updateHUD(){
   $("fatiguefill").style.width=Math.min(100,fatigue)+"%";
   $("travelbtn").textContent=state.loc==="field"?"回农场":"去草原";
   $("mowbtn").innerHTML=state.loc==="field"
-    ?'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M5 21c0-8 4.5-13.5 14-14 .5 9.5-4.5 14.5-12.5 14.5"/><path d="M5 21c2.5-5.5 6.5-9.5 11-12"/></svg><br>割草'
-    :'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M6 21L15 8M12 4l7 3-2.4 3.4L10 7.4zM15 8l-1.8 2.6"/></svg><br>打包';
+    ?'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M5 21c0-8 4.5-13.5 14-14 .5 9.5-4.5 14.5-12.5 14.5"/><path d="M5 21c2.5-5.5 6.5-9.5 11-12"/></svg><br>连点割草'
+    :'<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#ecfccb" stroke-width="2" stroke-linecap="round"><path d="M6 21L15 8M12 4l7 3-2.4 3.4L10 7.4zM15 8l-1.8 2.6"/></svg><br>连点打包';
   let obj="";
   if(state.loc==="field"){
     if(state.energy<1&&state.cart<1)obj="🔋 没电了！点「回农场」补给打包";
     else if(state.energy<tankCap()*0.18)obj="🔋 能量快没了，去补给车边按住互动充能";
     else if(fatigue>72)obj="😮‍💨 太累了！回补给车边休息，或回农场";
-    else obj="🌿 按住割草，把地块 "+(state.plot+1)+" 割成草坪（"+Math.floor(plotFrac(state.plot)*100)+"%）· 左摇杆走路，滑动屏幕转头";
+    else obj="🌿 连点割草 · 地块 "+(state.plot+1)+"（"+Math.floor(plotFrac(state.plot)*100)+"%）";
   }else{
     obj=state.bales>0
       ?"🌾 抱着 "+state.bales+" 捆干草，去仓库边按互动入库"
-      :"🌾 去干草堆边按住打包，或点「去草原」继续割";
+      :"🌾 去干草堆边连点打包，或点「去草原」继续割";
   }
   $("objective").textContent=obj;
 }
 
 /* ================= 输入 ================= */
-let lookTouch=null,joyTouch=null,ctxHeld=false;
+let lookTouch=null,joyTouch=null,ctxHeld=false,tapCand=null;
 cv.addEventListener("pointerdown",e=>{
   audio();
   if(lookTouch===null)lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+  tapCand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
 });
 window.addEventListener("pointermove",e=>{
   if(lookTouch&&e.pointerId===lookTouch.id){
@@ -3252,6 +3477,11 @@ window.addEventListener("pointermove",e=>{
   }
 });
 function endPointer(e){
+  if(tapCand&&e.pointerId===tapCand.id){
+    const moved=Math.hypot(e.clientX-tapCand.x,e.clientY-tapCand.y);
+    if(moved<14&&performance.now()-tapCand.t<380)tapMow();
+    tapCand=null;
+  }
   if(lookTouch&&e.pointerId===lookTouch.id)lookTouch=null;
   if(joyTouch&&e.pointerId===joyTouch.id){
     joyTouch=null;joyVec={x:0,y:0};
@@ -3265,7 +3495,7 @@ function setMow(on){
   mowing=on;$("mowbtn").classList.toggle("holding",on);
   if(!on)mowSound(false);
 }
-$("mowbtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();setMow(true)});
+$("mowbtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();tapMow();setMow(true)});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("mowbtn").addEventListener(ev,()=>setMow(false)));
 $("ctxbtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();ctxHeld=true});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("ctxbtn").addEventListener(ev,()=>ctxHeld=false));
@@ -3275,7 +3505,7 @@ $("plotbtn").onclick=()=>{audio();openPlots()};
 $("travelbtn").onclick=()=>{audio();travel(state.loc==="field"?"farm":"field")};
 window.addEventListener("keydown",e=>{
   keys[e.key.toLowerCase()]=true;
-  if(e.code==="Space"){setMow(true);e.preventDefault()}
+  if(e.code==="Space"){if(!e.repeat)tapMow();setMow(true);e.preventDefault()}
   if(e.key.toLowerCase()==="e")ctxHeld=true;
   if(e.key.toLowerCase()==="b")openShop();
 });
@@ -3294,6 +3524,12 @@ function frame(now){
   let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   const t=now/1000;
   const modalOpen=window.__titleOpen||$("shopmodal").style.display==="flex"||$("infomodal").style.display==="flex";
+  if(combo>0){
+    comboTimer-=dt;
+    if(comboTimer<=0){combo=Math.max(0,combo-dt*13);if(combo<3)showCombo();
+      else $("combo").querySelector(".n").textContent=Math.floor(combo)}
+  }
+  if(tapSwing>0)tapSwing=Math.max(0,tapSwing-dt*4.6);
   if(!modalOpen){
     state.stats.playTime+=dt;
     let mx=joyVec.x,mz=joyVec.y;
@@ -3323,12 +3559,12 @@ function frame(now){
       if(fatigue>=100){faintOut()}
       if(mowing&&state.energy>0){
         const flow=TOOLS[state.tool].flow*(1+state.vehicle*0.22);
-        state.energy=Math.max(0,state.energy-flow*dt);
+        state.energy=Math.max(0,state.energy-flow*dt*0.55);
         state.stats.mowTime+=dt;
         const aim=aimGroundPoint();
-        clearAt(aim.x,aim.z,mowRadius(),mowDps(),dt,false);
+        clearAt(aim.x,aim.z,mowRadius(),mowDps()*0.35,dt,false);
         mowSound(true);
-        mowFX(aim,dt,t);
+        mowFX(aim,dt*0.6,t);
       }else{
         mowSound(false);
         if(mowing&&state.energy<=0&&now-alarmT>1400){toast("🔋 能量空了！去补给车边充能",2000);alarmT=now}
