@@ -1,0 +1,88 @@
+name: Build unsigned IPA
+
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ExtinguishTheSun (unsigned)
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify game files are present
+        run: |
+          set -euo pipefail
+          ls -la
+          if [ ! -f www/index.html ]; then
+            echo "::error::www/index.html is missing. Make sure the www folder was uploaded to the repo."
+            exit 1
+          fi
+          echo "Found www/index.html"
+
+      - name: Generate app icon
+        run: python3 scripts/generate_icon.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          ls -la ExtinguishTheSun.xcodeproj
+
+      - name: Build app (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ExtinguishTheSun.xcodeproj \
+            -scheme ExtinguishTheSun \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Verify index.html is inside the .app
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/ExtinguishTheSun.app"
+          echo "Contents of $APP:"
+          ls -la "$APP"
+          echo ""
+          echo "All files in the .app:"
+          find "$APP" -type f | sort
+          if [ ! -f "$APP/www/index.html" ]; then
+            echo "::error::$APP/www/index.html is missing - the game was not bundled."
+            exit 1
+          fi
+          echo "OK: www/index.html is bundled in the app."
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/ExtinguishTheSun.app"
+          rm -rf Payload ExtinguishTheSun-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r ExtinguishTheSun-unsigned.ipa Payload
+          ls -lh ExtinguishTheSun-unsigned.ipa
+          unzip -l ExtinguishTheSun-unsigned.ipa | head -n 50
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExtinguishTheSun-unsigned-ipa
+          path: ExtinguishTheSun-unsigned.ipa
+          if-no-files-found: error
